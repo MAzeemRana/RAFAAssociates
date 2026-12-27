@@ -40,8 +40,11 @@ export default function AuthForm({ mode = 'login' }) {
         setNotice(result.notice || 'Check your email for a confirmation link.');
         return;
       }
-      setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : 'You’re signed in. Taking you to the jobs…');
-      window.setTimeout(() => { router.push('/jobs'); router.refresh(); }, 650);
+      // Admins land in the panel; everyone else goes where they expect to land.
+      const destination = !signup && result.user?.role === 'admin' ? '/admin' : '/jobs';
+      const admin = destination === '/admin';
+      setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : admin ? 'You’re signed in. Opening the admin panel…' : 'You’re signed in. Taking you to the jobs…');
+      window.setTimeout(() => { router.push(destination); router.refresh(); }, 650);
     } catch (err) {
       setError(err.message || 'Unable to connect. Please try again.');
     } finally {

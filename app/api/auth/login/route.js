@@ -23,7 +23,7 @@ export async function POST(request) {
 
   try {
     const { user } = await signIn({ email, password });
-    return NextResponse.json({ ok: true, user: { fullName: user.fullName, email: user.email } });
+    return NextResponse.json({ ok: true, user: { fullName: user.fullName, email: user.email, role: user.role || 'user' } });
   } catch (error) {
     if (error instanceof AuthError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error('Login failed:', error);
