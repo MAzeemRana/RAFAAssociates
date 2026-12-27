@@ -83,7 +83,7 @@
   margin: 0 0 var(--space-6);
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-3);
 }
 .stat-tile {
@@ -308,6 +308,33 @@ a.stat-tile:hover { border-color: var(--accent); }
 .admin-check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
 
 .admin-form-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+
+.admin-inline-form { display: flex; gap: var(--space-2); align-items: stretch; flex-wrap: wrap; }
+.admin-inline-form .admin-search { flex: 1 1 260px; }
+.admin-inline-form .button-dark { white-space: nowrap; }
+
+.admin-rename { display: flex; align-items: center; gap: var(--space-1); }
+.admin-rename input {
+  font: inherit;
+  font-size: var(--step--1);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  min-width: 0;
+  width: 100%;
+  max-width: 240px;
+}
+.admin-rename input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.admin-order { display: flex; gap: 2px; }
+.admin-order .admin-icon-button:disabled,
+.admin-icon-button:disabled { opacity: .35; cursor: not-allowed; }
+
+.admin-table strong .admin-pill { margin-left: var(--space-2); vertical-align: middle; }
+
+.admin-form label > .admin-sub { display: block; margin-top: var(--space-1); font-weight: 400; }
 
 @media (max-width: 900px) {
   .admin-shell { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }

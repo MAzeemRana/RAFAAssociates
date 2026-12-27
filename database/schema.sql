@@ -79,14 +79,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT OR IGNORE INTO categories (name, sort_order) VALUES
-  ('Engineering', 1), ('Design', 2), ('Marketing', 3), ('Data & Analytics', 4),
-  ('People', 5), ('Customer Success', 6), ('Finance', 7);
-
-INSERT OR IGNORE INTO site_settings (key, value) VALUES
-  ('hero_eyebrow', 'Your next chapter starts here'),
-  ('hero_heading', 'Find the role that fits what you already know.'),
-  ('hero_copy', 'Search every opening by title, company, or place. Save the ones worth a second look and apply without leaving the page.');
+-- Default rows are seeded by lib/migrate.js only when these tables are empty.
+-- Seeding here would undo admin edits on every server start.
 
 CREATE INDEX IF NOT EXISTS idx_jobs_posted_at ON jobs(posted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_category ON jobs(category);

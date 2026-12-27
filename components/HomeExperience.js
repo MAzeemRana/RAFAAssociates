@@ -60,9 +60,9 @@ export default function HomeExperience() {
     <section className="home-hero">
       <div className="hero-inner">
         <div className="hero-copy-block">
-          <p className="eyebrow">Your next chapter starts here</p>
-          <h1>Find the role that fits what you already know.</h1>
-          <p className="hero-copy">Search every opening by title, company, or place. Save the ones worth a second look and apply without leaving the page.</p>
+          <p className="eyebrow">{settings?.hero_eyebrow || 'Your next chapter starts here'}</p>
+          <h1>{settings?.hero_heading || 'Find the role that fits what you already know.'}</h1>
+          <p className="hero-copy">{settings?.hero_copy || 'Search every opening by title, company, or place. Save the ones worth a second look and apply without leaving the page.'}</p>
           <form className="search-panel" onSubmit={search} role="search">
             <label className="search-field">
               <Search size={20} aria-hidden="true"/>

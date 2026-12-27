@@ -1,12 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MapPin, Mail, Phone, Send } from 'lucide-react';
 
 export default function ContactPage() {
   const [status, setStatus] = useState('');
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [details, setDetails] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setDetails(data?.settings || null))
+      .catch(() => setDetails(null));
+  }, []);
 
   async function submit(event) {
     event.preventDefault();
@@ -51,9 +59,9 @@ export default function ContactPage() {
         <p className="eyebrow">SAY HELLO</p>
         <h2>Contact<br/>Information</h2>
         <p>Something on your mind? We’d love to hear from you.</p>
-        <div className="contact-detail"><Phone aria-hidden="true"/><span>+1 (012) 345 6789</span></div>
-        <div className="contact-detail"><Mail aria-hidden="true"/><span>hello@rafa-associates.example</span></div>
-        <div className="contact-detail"><MapPin aria-hidden="true"/><span>132 Dartmouth Street<br/>Boston, Massachusetts 02156</span></div>
+        <div className="contact-detail"><Phone aria-hidden="true"/><span>{details?.contact_phone || '+1 (012) 345 6789'}</span></div>
+        <div className="contact-detail"><Mail aria-hidden="true"/><span>{details?.contact_email || 'hello@rafa-associates.example'}</span></div>
+        <div className="contact-detail"><MapPin aria-hidden="true"/><span>{details?.contact_address || '132 Dartmouth Street, Boston, Massachusetts 02156'}</span></div>
         <div className="contact-orbit" aria-hidden="true"/>
       </aside>
 

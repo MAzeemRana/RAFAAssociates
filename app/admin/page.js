@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Briefcase, FileText, MessageSquare, Bookmark } from 'lucide-react';
+import { Briefcase, Tags, FileText, MessageSquare, Bookmark } from 'lucide-react';
 import { formatDate } from '../../components/admin/format';
 
 export default function AdminOverviewPage() {
@@ -26,6 +26,7 @@ export default function AdminOverviewPage() {
   const { stats, applications, messages } = data;
   const tiles = [
     ['Open jobs', stats.jobs, '/admin/jobs', Briefcase],
+    ['Categories', stats.categories, '/admin/categories', Tags],
     ['Applications', stats.applications, '/admin/applications', FileText],
     ['Messages', stats.messages, '/admin/messages', MessageSquare],
     ['Saved jobs', stats.saved, null, Bookmark],
