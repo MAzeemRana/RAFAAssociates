@@ -91,11 +91,44 @@ crafted value — would otherwise inject extra conditions.
 `proxy.js` (Next 16 renamed `middleware.js` to `proxy.js`) refreshes the Supabase session
 cookie on each request.
 
+## Admin panel
+
+Admins manage the site at `/admin`: an overview with counts and recent activity, full job
+CRUD, and the applications and messages inboxes. The panel is reachable only by accounts
+with `role = 'admin'`.
+
+**Local SQLite — create or promote an admin:**
+
+```bash
+npm run make-admin -- --email admin@example.com --name "Your Name" --password "a-strong-password"
+```
+
+If the account already exists, this promotes it. Sign out and back in to pick up the role.
+
+**Supabase — mark an existing user as admin** (service role or dashboard):
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
+where email = 'you@example.com';
+```
+
+The role lives in `app_metadata`, which users cannot edit themselves, and
+`is_admin()` on the database reads it from the JWT. RLS policies let admins write jobs
+and read applications and messages; everyone else keeps read-only access to public data.
+
+**Access model:** every admin API route calls `requireAdmin()` and returns 401 when signed
+out, 403 for non-admins. The page shell renders nothing until the session resolves, so no
+admin data is present in the HTML for an anonymous request. `robots` is set to
+`noindex` on `/admin`.
+
 ## Project structure
 
 ```text
 app/                  Pages and API routes
-  api/auth/           signup, login, logout, me
+  admin/              Admin panel (overview, jobs, applications, messages)
+  api/admin/          Admin-only CRUD, guarded by requireAdmin()
+  api/auth/           signup, login, logout, me, reset, password
   api/jobs/           list and detail
   api/saved/          saved jobs for the signed-in user
   api/applications/   job applications

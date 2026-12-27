@@ -36,6 +36,53 @@ create policy "jobs are readable by everyone"
   on public.jobs for select
   using (true);
 
+-- --------------------------------------------------------------- admins
+-- Admins are marked in auth.users raw_app_meta_data so the check cannot be
+-- changed from the client. Set role='admin' via the service role or dashboard:
+--   update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
+--   where email = 'you@example.com';
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer set search_path = public
+as $$
+  select coalesce(
+    (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin',
+    false
+  );
+$$;
+
+grant execute on function public.is_admin() to anon, authenticated;
+
+drop policy if exists "jobs are writable by admins" on public.jobs;
+create policy "jobs are writable by admins"
+  on public.jobs for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "applications are readable by admins" on public.applications;
+create policy "applications are readable by admins"
+  on public.applications for select
+  to authenticated
+  using (public.is_admin());
+
+drop policy if exists "applications are deletable by admins" on public.applications;
+create policy "applications are deletable by admins"
+  on public.applications for delete
+  to authenticated
+  using (public.is_admin());
+
+drop policy if exists "contact messages are readable by admins" on public.contact_messages;
+create policy "contact messages are readable by admins"
+  on public.contact_messages for select
+  to authenticated
+  using (public.is_admin());
+
+-- Job ids are text; let the admin panel generate them when adding a listing.
+grant usage on schema public to anon, authenticated;
+
 -- Search runs in Postgres so filter values never reach PostgREST's query
 -- grammar. Building `or()` strings client-side breaks on commas and lets a
 -- crafted value inject extra conditions.
