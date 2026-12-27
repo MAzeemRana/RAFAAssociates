@@ -21,6 +21,18 @@ CREATE TABLE IF NOT EXISTS jobs (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS saved_jobs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -66,6 +78,15 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+INSERT OR IGNORE INTO categories (name, sort_order) VALUES
+  ('Engineering', 1), ('Design', 2), ('Marketing', 3), ('Data & Analytics', 4),
+  ('People', 5), ('Customer Success', 6), ('Finance', 7);
+
+INSERT OR IGNORE INTO site_settings (key, value) VALUES
+  ('hero_eyebrow', 'Your next chapter starts here'),
+  ('hero_heading', 'Find the role that fits what you already know.'),
+  ('hero_copy', 'Search every opening by title, company, or place. Save the ones worth a second look and apply without leaving the page.');
 
 CREATE INDEX IF NOT EXISTS idx_jobs_posted_at ON jobs(posted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_category ON jobs(category);

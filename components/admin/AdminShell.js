@@ -3,14 +3,17 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Briefcase, FileText, MessageSquare, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Tags, FileText, MessageSquare, PenLine, Users, ExternalLink } from 'lucide-react';
 import { useAuth } from '../AuthProvider';
 
 const NAV = [
   ['Overview', '/admin', LayoutDashboard],
   ['Jobs', '/admin/jobs', Briefcase],
+  ['Categories', '/admin/categories', Tags],
   ['Applications', '/admin/applications', FileText],
   ['Messages', '/admin/messages', MessageSquare],
+  ['Site content', '/admin/settings', PenLine],
+  ['Accounts', '/admin/users', Users],
 ];
 
 export default function AdminShell({ children }) {
