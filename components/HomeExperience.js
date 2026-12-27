@@ -14,7 +14,8 @@ export default function HomeExperience() {
   const [category, setCategory] = useState('All roles');
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const categories = ['All roles', 'Engineering', 'Design', 'Marketing', 'Data & Analytics'];
+  const [categoryList, setCategoryList] = useState([]);
+  const categories = ['All roles', ...categoryList];
 
   useEffect(() => {
     fetch('/api/jobs')
@@ -22,6 +23,10 @@ export default function HomeExperience() {
       .then((data) => setJobs(data.jobs || []))
       .catch(() => setFailed(true))
       .finally(() => setLoading(false));
+    fetch('/api/categories')
+      .then((r) => (r.ok ? r.json() : { categories: [] }))
+      .then((data) => setCategoryList(data.categories || []))
+      .catch(() => setCategoryList([]));
   }, []);
 
   const filtered = useMemo(() => jobs.filter((job) => {
