@@ -4,20 +4,30 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
 const BLANK = {
-  id: '', title: '', company: '', category: 'Engineering', location: '',
+  id: '', title: '', company: '', category: '', location: '',
   workplace: 'Remote', employment_type: 'Full-time', salary_min: '', salary_max: '',
   currency: 'USD', description: '', requirements: '', tags: '', posted_at: new Date().toISOString().slice(0, 10),
   featured: false, is_demo: true,
 };
-
-const CATEGORIES = ['Engineering', 'Design', 'Marketing', 'Data & Analytics', 'People', 'Customer Success', 'Finance'];
 
 export default function JobEditor({ job, onClose, onSaved }) {
   const editing = Boolean(job);
   const [form, setForm] = useState(BLANK);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [categories, setCategories] = useState([]);
   const dialogRef = useRef(null);
+
+  useEffect(() => {
+    fetch('/api/categories')
+      .then((r) => (r.ok ? r.json() : { categories: [] }))
+      .then((data) => {
+        const list = data.categories || [];
+        setCategories(list);
+        setForm((prev) => (prev.category || !list.length ? prev : { ...prev, category: list[0] }));
+      })
+      .catch(() => setCategories([]));
+  }, []);
 
   useEffect(() => {
     if (job) {
@@ -108,7 +118,7 @@ export default function JobEditor({ job, onClose, onSaved }) {
           <label>Posted date<input type="date" value={form.posted_at} onChange={(e) => set('posted_at', e.target.value)} required/></label>
           <label className="wide">Title<input value={form.title} onChange={(e) => set('title', e.target.value)} required maxLength={120}/></label>
           <label>Company<input value={form.company} onChange={(e) => set('company', e.target.value)} required maxLength={120}/></label>
-          <label>Category<select value={form.category} onChange={(e) => set('category', e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+          <label>Category<select value={form.category} onChange={(e) => set('category', e.target.value)}>{categories.length ? categories.map((c) => <option key={c}>{c}</option>) : <option value="">Loading…</option>}</select></label>
           <label>Location<input value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="Remote, United States" required maxLength={120}/></label>
           <label>Work style<select value={form.workplace} onChange={(e) => set('workplace', e.target.value)}><option>Remote</option><option>Hybrid</option><option>On-site</option></select></label>
           <label>Employment type<input value={form.employment_type} onChange={(e) => set('employment_type', e.target.value)} maxLength={40}/></label>
