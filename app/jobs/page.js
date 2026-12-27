@@ -17,6 +17,14 @@ function JobsBrowser() {
   const [category, setCategory] = useState(params.get('category') || '');
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [categoryList, setCategoryList] = useState([]);
+
+  useEffect(() => {
+    fetch('/api/categories')
+      .then((r) => (r.ok ? r.json() : { categories: [] }))
+      .then((data) => setCategoryList(data.categories || []))
+      .catch(() => setCategoryList([]));
+  }, []);
 
   useEffect(() => {
     setQ(params.get('q') || '');
@@ -45,7 +53,7 @@ function JobsBrowser() {
     return () => controller.abort();
   }, [q, location, workplace, category, router]);
 
-  const categories = useMemo(() => ['All categories', ...new Set(['Engineering', 'Design', 'Marketing', 'Data & Analytics', 'People', 'Customer Success', 'Finance'])], []);
+  const categories = useMemo(() => ['All categories', ...categoryList], [categoryList]);
   const clear = () => { setQ(''); setLocation(''); setWorkplace(''); setCategory(''); };
 
   return <div className="page-shell">
