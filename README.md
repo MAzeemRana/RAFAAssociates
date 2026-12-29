@@ -22,14 +22,9 @@ The cookie secret must be present during the build as well as at runtime.
 ## Database setup
 
 1. In Neon SQL Editor, run `database/neon-schema.sql`.
-2. Seed the sample job listings from a trusted local terminal after setting `DATABASE_URL`:
+2. Then run `database/neon-seed.sql` to add the eight sample job listings without needing a local project copy.
 
-   ```bash
-   npm install
-   npm run db:seed:neon
-   ```
-
-   The eight records are demonstration listings with invented employers and salaries. They are marked `is_demo = true`; replace them before making the site public.
+   The listings use invented employers and salaries. They are marked `is_demo = true`; replace them before making the site public.
 
 ## Local development
 
