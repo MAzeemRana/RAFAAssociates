@@ -87,7 +87,7 @@ export default function AdminUsersPage() {
               <table className="admin-table">
                 <thead>
                   <tr>
-                    <th scope="col">Person</th>
+                    <th scope="col">Account ID</th>
                     <th scope="col">Role</th>
                     <th scope="col">Joined</th>
                     <th scope="col"><span className="sr-only">Actions</span></th>
@@ -99,8 +99,7 @@ export default function AdminUsersPage() {
                     const isAdmin = row.role === 'admin';
                     return <tr key={row.id}>
                       <td>
-                        <strong>{row.full_name || 'No name'}{isMe && <span className="admin-pill">You</span>}</strong>
-                        <span className="admin-sub">User ID: {row.id}</span>
+                        <strong>{row.id}{isMe && <span className="admin-pill">You</span>}</strong>
                       </td>
                       <td>{isAdmin ? <span className="admin-pill">Admin</span> : 'User'}</td>
                       <td>{row.created_at ? formatDate(row.created_at) : '—'}</td>
