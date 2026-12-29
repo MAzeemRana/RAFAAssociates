@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { Brand } from './SiteHeader';
+import { createAuthClient } from '@neon/auth/next';
+
+const authClient = createAuthClient();
 
 export default function AuthForm({ mode = 'login' }) {
   const signup = mode === 'signup';
@@ -19,7 +22,27 @@ export default function AuthForm({ mode = 'login' }) {
     const reason = new URLSearchParams(window.location.search).get('error');
     if (reason === 'confirmation_failed') setError('That confirmation link has expired. Try signing up again or request a reset.');
     else if (reason === 'missing_code') setError('That link was incomplete. Open the newest one from your inbox.');
+    else if (reason === 'google_sign_in') setError('Google sign-in could not be completed. Please try again.');
   }, []);
+
+  async function signInWithGoogle() {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const { origin } = window.location;
+      const { error: authError } = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: new URL('/auth/google/callback', origin).href,
+        errorCallbackURL: new URL('/login?error=google_sign_in', origin).href,
+      });
+      if (authError) throw authError;
+    } catch {
+      setError('Google sign-in could not be started. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -83,6 +106,9 @@ export default function AuthForm({ mode = 'login' }) {
           {notice && <p className="auth-message auth-success" role="status">{notice}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'} <ArrowRight size={17} aria-hidden="true"/></button>
         </form>
+        <button className="button-secondary auth-google" type="button" onClick={signInWithGoogle} disabled={busy}>
+          Continue with Google
+        </button>
         <p className="auth-switch">{signup ? 'Already have an account?' : 'New to RAFA Associates?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
         <p className="auth-terms">Your account is securely managed by Neon Authentication.</p>
       </div>

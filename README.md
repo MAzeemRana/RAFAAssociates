@@ -22,9 +22,7 @@ The cookie secret must be present during the build as well as at runtime.
 ## Database setup
 
 1. In Neon SQL Editor, run `database/neon-schema.sql`.
-2. Then run `database/neon-seed.sql` to add the eight sample job listings without needing a local project copy.
-
-   The listings use invented employers and salaries. They are marked `is_demo = true`; replace them before making the site public.
+2. For production, do not run the demo seed. Jobs marked `is_demo = true` are excluded from public listings and applications but remain visible to admins. In Admin → Jobs, review and remove any existing samples if their records are no longer needed. Deleting a job also deletes its saved-job and application records.
 
 ## Local development
 
@@ -48,7 +46,14 @@ npm run preview
 npm run deploy
 ```
 
-For Git-connected Workers Builds, connect the `neon-cloudflare-deployment` branch and configure the required environment variables/secrets in the Workers build settings. Use `npm run deploy` as the deploy command if using a build pipeline that runs commands directly.
+For Git-connected Workers Builds, deploy the production branch that contains these changes. Use `npm run deploy` as the deploy command. Check the live domain under Worker → Settings → Domains & Routes. Cloudflare's free address has the form `worker.account.workers.dev`; the account subdomain alone is not a Worker address. Use a shorter worker name or a custom domain you own if needed.
+
+## Google sign-in
+
+1. In [Neon Console](https://console.neon.tech), open production branch → Auth. Add the live site origin (for example `https://careerdna.careerdna.workers.dev`) to **Trusted Domains**.
+2. Enable Google under the Auth social providers. For production, create a Web application OAuth client in [Google Cloud](https://console.cloud.google.com/auth/clients). Add the exact **`NEON_AUTH_BASE_URL` + `/callback/google`** as Google's authorized redirect URI (no duplicate slash). Do not enter the database connection string or the site's callback path there.
+3. Set the Google Client ID and Secret in Neon's Google provider settings. Publish the OAuth consent screen for public access, or add test users while in Testing.
+4. Use **Continue with Google** on the deployed login page and check that the signed-in account can save a job. If the domain changes, add the new site origin in Neon before switching traffic.
 
 ## Administrator access
 
@@ -63,11 +68,11 @@ DO UPDATE SET role = 'admin', updated_at = NOW();
 
 Do not promote unknown accounts. The role table is separate from Neon Auth's internal tables.
 
-## Important status notes
+After signing in, open `/admin` directly. The public navigation does not link to it. The server checks the role before rendering the admin layout; admin APIs continue to check the role separately.
 
-- This branch is the migration branch. The `main` branch is not changed.
-- Password reset uses Neon Auth's server API and the reset token from the emailed link.
-- The admin user list is based on rows in `public.user_roles`; it does not enumerate all Neon Auth accounts.
-- Build and live deployment must still be verified in your Cloudflare account after secrets are configured.
-- NEON FOR SQL
-- CLOUDFARE BOTH WITH RAFA GMAIL ACCOUNT
+**Remove demo admins:** First promote your own account and confirm that it can open `/admin` in a separate browser session. In Neon Auth → Users, match each demo email to its exact user ID. In Admin → Accounts, remove admin access for those IDs. Then delete only those confirmed demo identities in Neon Auth → Users. The app's Accounts screen manages roles, not login identities. Do not delete your own account or the last working admin.
+
+## Grant local deployment access
+
+- **Cloudflare:** In your own terminal, run `npx wrangler login`, approve access in your browser, then run `npx wrangler whoami`. No password or token needs to be shared in chat.
+- **Neon:** Copy `.env.example` to the ignored `.env.local` and fill in the branch's database URL and Neon Auth settings on your machine. This lets local tools connect to the database; it does not grant access to the Neon Auth dashboard. Configure providers and remove login identities from the dashboard, or use separate authorized Neon project access. Keep production credentials out of Git and chat.

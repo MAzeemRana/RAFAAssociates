@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, MapPin, ArrowRight, ArrowUpRight, Sparkles, Info } from 'lucide-react';
+import { Search, MapPin, ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react';
 import JobCard from './JobCard';
 
 export default function HomeExperience() {
@@ -42,7 +42,6 @@ export default function HomeExperience() {
     return matchesQuery && matchesLocation && matchesCategory;
   }), [jobs, query, location, category]);
 
-  const demo = jobs.some((job) => job.is_demo);
   const preview = jobs.slice(0, 3);
 
   function search(event) {
@@ -79,7 +78,7 @@ export default function HomeExperience() {
               <Search size={18} aria-hidden="true"/><span>Search jobs</span>
             </button>
           </form>
-          <p className="hero-note"><Sparkles size={15} aria-hidden="true"/>{loading ? 'Loading the current openings…' : `${jobs.length} openings listed · all sample data`}</p>
+          <p className="hero-note"><Sparkles size={15} aria-hidden="true"/>{loading ? 'Loading the current openings…' : failed ? 'Openings are temporarily unavailable.' : jobs.length ? 'Browse the current openings.' : 'No openings are listed right now.'}</p>
         </div>
 
         <div className="hero-preview" aria-hidden="true">
@@ -108,8 +107,6 @@ export default function HomeExperience() {
         </div>
         <Link className="text-link" href="/jobs">View all jobs <ArrowRight size={17} aria-hidden="true"/></Link>
       </div>
-
-      {demo && <div className="demo-note"><Info size={16} aria-hidden="true"/><p>These are sample listings with invented companies and salaries, kept in the app to show how search works. Replace them with real openings before launch.</p></div>}
 
       <div className="category-tabs" role="group" aria-label="Filter by role category">
         {categories.map((item) => <button key={item} className={category === item ? 'selected' : ''} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}

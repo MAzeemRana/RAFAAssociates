@@ -7,7 +7,7 @@ const BLANK = {
   id: '', title: '', company: '', category: '', location: '',
   workplace: 'Remote', employment_type: 'Full-time', salary_min: '', salary_max: '',
   currency: 'USD', description: '', requirements: '', tags: '', posted_at: new Date().toISOString().slice(0, 10),
-  featured: false, is_demo: true,
+  featured: false, is_demo: false,
 };
 
 export default function JobEditor({ job, onClose, onSaved }) {

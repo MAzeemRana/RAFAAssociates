@@ -52,7 +52,6 @@ function AccountMenu({ onNavigate }) {
     {open && <div className="account-dropdown" role="menu">
       <span className="account-email">{user.email}</span>
       <Link role="menuitem" href="/saved" onClick={() => { setOpen(false); onNavigate?.(); }}>Saved jobs</Link>
-      {user.role === 'admin' && <Link role="menuitem" href="/admin" onClick={() => { setOpen(false); onNavigate?.(); }}>Admin panel</Link>}
       <button role="menuitem" className="sign-out" onClick={async () => { setOpen(false); onNavigate?.(); await signOut(); router.push('/'); }}>
         <LogOut size={14}/> Sign out
       </button>
