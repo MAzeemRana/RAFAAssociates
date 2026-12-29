@@ -23,7 +23,7 @@ export async function POST(request) {
   if (password.length < 8 || password.length > 200) return NextResponse.json({ error: 'Choose a password between 8 and 200 characters.' }, { status: 400 });
 
   try {
-    const result = await signUp({ fullName, email, password });
+    const result = await signUp({ fullName, email, password, callbackURL: new URL('/jobs', request.url).toString() });
     if (result.needsConfirmation) {
       return NextResponse.json({
         ok: true,
