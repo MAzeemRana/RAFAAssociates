@@ -14,9 +14,12 @@ export default function ResetPasswordForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [resetToken, setResetToken] = useState('');
 
   // Arriving from the email link leaves the user signed in, ready to set a password.
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setResetToken(params.get('token') || '');
     fetch('/api/auth/me')
       .then((r) => r.json())
       .then((data) => setSignedIn(Boolean(data.user)))
@@ -56,7 +59,7 @@ export default function ResetPasswordForm() {
       const response = await fetch('/api/auth/password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: data.get('password') }),
+        body: JSON.stringify({ password: data.get('password'), token: resetToken }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'We couldn’t update your password.');
@@ -89,7 +92,7 @@ export default function ResetPasswordForm() {
               <p className="auth-subtitle">Taking you to the jobs…</p>
               <p className="auth-message auth-success" role="status">You’re signed in with your new password.</p>
             </>
-          : signedIn
+          : resetToken
             ? <>
                 <p className="eyebrow">Set a new password</p>
                 <h2>Choose a new password.</h2>
