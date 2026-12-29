@@ -12,6 +12,7 @@ export default auth.middleware({
     '/login',
     '/signup',
     '/reset-password',
+    '/auth/callback',
   ],
 });
 
