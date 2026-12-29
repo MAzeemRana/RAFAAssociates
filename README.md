@@ -69,3 +69,5 @@ Do not promote unknown accounts. The role table is separate from Neon Auth's int
 - Password reset uses Neon Auth's server API and the reset token from the emailed link.
 - The admin user list is based on rows in `public.user_roles`; it does not enumerate all Neon Auth accounts.
 - Build and live deployment must still be verified in your Cloudflare account after secrets are configured.
+- NEON FOR SQL
+- CLOUDFARE BOTH WITH RAFA GMAIL ACCOUNT
