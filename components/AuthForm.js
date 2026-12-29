@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { Brand } from './SiteHeader';
 
 export default function AuthForm({ mode = 'login' }) {
   const signup = mode === 'signup';
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -40,11 +38,11 @@ export default function AuthForm({ mode = 'login' }) {
         setNotice(result.notice || 'Check your email for a confirmation link.');
         return;
       }
-      // Admins land in the panel; everyone else goes where they expect to land.
+      // Load a fresh AuthProvider session after the login response sets the auth cookies.
+      // A client-side route transition would retain the pre-login user=null context.
       const destination = !signup && result.user?.role === 'admin' ? '/admin' : '/jobs';
-      const admin = destination === '/admin';
-      setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : admin ? 'You’re signed in. Opening the admin panel…' : 'You’re signed in. Taking you to the jobs…');
-      window.setTimeout(() => { router.push(destination); router.refresh(); }, 650);
+      setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : destination === '/admin' ? 'You’re signed in. Opening the admin panel…' : 'You’re signed in. Taking you to the jobs…');
+      window.setTimeout(() => { window.location.assign(destination); }, 650);
     } catch (err) {
       setError(err.message || 'Unable to connect. Please try again.');
     } finally {
