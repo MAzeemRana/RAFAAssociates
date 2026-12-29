@@ -33,7 +33,7 @@ The cookie secret must be present during the build as well as at runtime.
 
 ## Local development
 
-Requires Node.js 22.13 or later.
+Requires Node.js 22.19 or later (required by the current Wrangler release).
 
 ```bash
 npm install
