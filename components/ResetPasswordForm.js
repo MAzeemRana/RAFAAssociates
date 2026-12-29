@@ -8,7 +8,6 @@ import { Brand } from './SiteHeader';
 
 export default function ResetPasswordForm() {
   const router = useRouter();
-  const [signedIn, setSignedIn] = useState(null);
   const [finished, setFinished] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -16,14 +15,10 @@ export default function ResetPasswordForm() {
   const [notice, setNotice] = useState('');
   const [resetToken, setResetToken] = useState('');
 
-  // Arriving from the email link leaves the user signed in, ready to set a password.
+  // Neon Auth returns the reset token in the email link query string.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setResetToken(params.get('token') || '');
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((data) => setSignedIn(Boolean(data.user)))
-      .catch(() => setSignedIn(false));
   }, []);
 
   async function requestLink(event) {
