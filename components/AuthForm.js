@@ -84,7 +84,7 @@ export default function AuthForm({ mode = 'login' }) {
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'} <ArrowRight size={17} aria-hidden="true"/></button>
         </form>
         <p className="auth-switch">{signup ? 'Already have an account?' : 'New to RAFA Associates?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
-        <p className="auth-terms">This is a portfolio project. Accounts are stored locally and email addresses are never sent anywhere.</p>
+        <p className="auth-terms">Your account is securely managed by Neon Authentication.</p>
       </div>
     </section>
   </div>;
