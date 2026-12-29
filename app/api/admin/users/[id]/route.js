@@ -34,25 +34,9 @@ export async function PUT(request, { params }) {
   }
 }
 
-export async function DELETE(_request, { params }) {
-  const { user, response } = await requireAdmin();
-  if (response) return response;
-
-  const { id } = await params;
-  if (String(id) === String(user.id)) {
-    return NextResponse.json({ error: 'You can’t delete your own account here.' }, { status: 400 });
-  }
-
-  try {
-    const target = (await listUsers()).find((row) => String(row.id) === String(id));
-    if (!target) return NextResponse.json({ error: 'Account not found.' }, { status: 404 });
-    if (target.role === 'admin' && (await countAdmins()) <= 1) {
-      return NextResponse.json({ error: 'Keep at least one admin account.' }, { status: 400 });
-    }
-    await deleteUser(id);
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error('Delete user failed:', error);
-    return NextResponse.json({ error: 'We couldn’t delete that account right now.' }, { status: 500 });
-  }
+export async function DELETE() {
+  return NextResponse.json(
+    { error: 'Manage account deletion through the Neon Auth dashboard. This endpoint only manages application roles.' },
+    { status: 501 },
+  );
 }
