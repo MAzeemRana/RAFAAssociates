@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '../../../../../lib/admin-guard';
-import { canManageUsers, countAdmins, deleteUser, listUsers, setUserRole } from '../../../../../lib/data/users';
+import { countAdmins, listUsers, setUserRole } from '../../../../../lib/data/users';
 
 export const dynamic = 'force-dynamic';
 
