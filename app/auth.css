@@ -205,3 +205,28 @@ body:has(.auth-page) main { min-height: 100svh; }
   .auth-terms { font-size: var(--step--1); }
   .auth-switch { margin-top: var(--space-4); }
 }
+
+
+/* Clear separation between email/password and social sign-in. */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--muted);
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line-soft);
+}
+.auth-divider + .auth-google { margin-top: var(--space-3); }
+.auth-field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 9999s ease-out;
+}
