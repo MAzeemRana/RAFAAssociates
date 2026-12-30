@@ -74,10 +74,15 @@ export async function PATCH(request) {
     if (title.length < 3 || organization.length < 2 || description.length < 30) {
       return NextResponse.json({ error: 'Add a title, organization, and description of at least 30 characters.' }, { status: 400 });
     }
-    if (!/^https:\/\//i.test(officialApplyUrl) || officialApplyUrl.length > 2048) {
+    let validApplyUrl = false;
+    try {
+      const parsed = new URL(officialApplyUrl);
+      validApplyUrl = parsed.protocol === 'https:' && Boolean(parsed.hostname) && !parsed.username && !parsed.password;
+    } catch {}
+    if (!validApplyUrl || officialApplyUrl.length > 2048) {
       return NextResponse.json({ error: 'Enter the verified official application URL (HTTPS).' }, { status: 400 });
     }
-    if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+    if (deadline && (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || new Date(deadline + 'T00:00:00Z').toISOString().slice(0, 10) !== deadline)) {
       return NextResponse.json({ error: 'Deadline must use YYYY-MM-DD format.' }, { status: 400 });
     }
 
