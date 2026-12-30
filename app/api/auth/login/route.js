@@ -17,8 +17,14 @@ export async function POST(request) {
   const body = await request.json().catch(() => null);
   const email = normalizeEmail(body?.email);
   const password = String(body?.password || '');
-  if (!validEmail(email) || password.length < 1 || password.length > 200) {
-    return NextResponse.json({ error: 'Enter a valid email and password.' }, { status: 400 });
+  if (!validEmail(email)) {
+    return NextResponse.json({ error: 'The email address received by the server is not valid. Please check the email field and remove any extra spaces.' }, { status: 400 });
+  }
+  if (password.length < 1) {
+    return NextResponse.json({ error: 'Password was not received. Please enter your password again.' }, { status: 400 });
+  }
+  if (password.length > 200) {
+    return NextResponse.json({ error: 'Password exceeds the allowed length.' }, { status: 400 });
   }
 
   try {

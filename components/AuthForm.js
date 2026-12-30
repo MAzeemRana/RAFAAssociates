@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, UserRound, X } from 'lucide-react';
 import { Brand } from './SiteHeader';
 import { createAuthClient } from '@neon/auth/next';
 
@@ -11,8 +10,15 @@ const authClient = createAuthClient();
 
 export default function AuthForm({ mode = 'login' }) {
   const signup = mode === 'signup';
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState('');
+  const passwordRules = [
+    { label: 'At least 8 characters', valid: password.length >= 8 },
+    { label: 'At least one UPPERCASE letter', valid: /[A-Z]/.test(password) },
+    { label: 'At least one LOWERCASE letter', valid: /[a-z]/.test(password) },
+    { label: 'At least one NUMBER', valid: /[0-9]/.test(password) },
+    { label: 'At least one SPECIAL CHARACTER', valid: /[^A-Za-z0-9]/.test(password) },
+  ];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -46,10 +52,25 @@ export default function AuthForm({ mode = 'login' }) {
 
   async function submit(event) {
     event.preventDefault();
+    const payload = Object.fromEntries(new FormData(event.currentTarget));
+    if (signup) {
+      const enteredPassword = String(payload.password || '');
+      setPassword(enteredPassword);
+      const meetsRequirements = enteredPassword.length >= 8
+        && enteredPassword.length <= 200
+        && /[A-Z]/.test(enteredPassword)
+        && /[a-z]/.test(enteredPassword)
+        && /[0-9]/.test(enteredPassword)
+        && /[^A-Za-z0-9]/.test(enteredPassword);
+      if (!meetsRequirements) {
+        setError('Incorrect password. Please meet all the password requirements marked in red.');
+        setNotice('');
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     setNotice('');
-    const payload = Object.fromEntries(new FormData(event.currentTarget));
     try {
       const response = await fetch(`/api/auth/${signup ? 'signup' : 'login'}`, {
         method: 'POST',
@@ -63,11 +84,11 @@ export default function AuthForm({ mode = 'login' }) {
         setNotice(result.notice || 'Check your email for a confirmation link.');
         return;
       }
-      // Admins land in the panel; everyone else goes where they expect to land.
+      // Load a fresh AuthProvider session after the login response sets the auth cookies.
+      // A client-side route transition would retain the pre-login user=null context.
       const destination = !signup && result.user?.role === 'admin' ? '/admin' : '/jobs';
-      const admin = destination === '/admin';
-      setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : admin ? 'You’re signed in. Opening the admin panel…' : 'You’re signed in. Taking you to the jobs…');
-      window.setTimeout(() => { router.push(destination); router.refresh(); }, 650);
+      setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : destination === '/admin' ? 'You’re signed in. Opening the admin panel…' : 'You’re signed in. Taking you to the jobs…');
+      window.setTimeout(() => { window.location.assign(destination); }, 650);
     } catch (err) {
       setError(err.message || 'Unable to connect. Please try again.');
     } finally {
@@ -100,7 +121,14 @@ export default function AuthForm({ mode = 'login' }) {
         <form className="auth-form" onSubmit={submit} noValidate={false}>
           {signup && <label className="auth-field"><span>Full name</span><div><UserRound size={17} aria-hidden="true"/><input name="fullName" type="text" autoComplete="name" placeholder="Your name" minLength={2} maxLength={100} required/></div></label>}
           <label className="auth-field"><span>Email address</span><div><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required/></div></label>
-          <label className="auth-field"><span>Password</span><div><LockKeyhole size={17} aria-hidden="true"/><input name="password" type={showPassword ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'At least 8 characters' : 'Enter your password'} minLength={signup ? 8 : 1} maxLength={200} required/><button type="button" className="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
+          <label className="auth-field"><span>Password</span><div><LockKeyhole size={17} aria-hidden="true"/><input name="password" type={showPassword ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'Create a strong password' : 'Enter your password'} minLength={signup ? 8 : 1} maxLength={200} required onChange={event => setPassword(event.target.value)}/><button type="button" className="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
+          {signup && <div aria-live="polite" style={{ marginTop: '-8px', marginBottom: '16px', display: 'grid', gap: '7px' }}>
+            <p style={{ fontSize: '12px', color: 'var(--muted, #6b7280)', margin: '0 0 2px' }}>Password requirements (passwords are case-sensitive):</p>
+            {passwordRules.map(rule => <div key={rule.label} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: rule.valid ? '#15803d' : '#dc2626', fontSize: '12px', lineHeight: 1.4 }}>
+              {rule.valid ? <Check size={15} strokeWidth={2.5} aria-hidden="true" /> : <X size={15} strokeWidth={2.5} aria-hidden="true" />}
+              <span>{rule.label}</span>
+            </div>)}
+          </div>}
           {!signup && <Link className="auth-forgot" href="/reset-password">Forgot your password?</Link>}
           {error && <p className="auth-message auth-error" role="alert">{error}</p>}
           {notice && <p className="auth-message auth-success" role="status">{notice}</p>}
