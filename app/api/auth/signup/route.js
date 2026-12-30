@@ -20,7 +20,10 @@ export async function POST(request) {
   const password = String(body?.password || '');
   if (fullName.length < 2 || fullName.length > 100) return NextResponse.json({ error: 'Enter your name (2–100 characters).' }, { status: 400 });
   if (!validEmail(email)) return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
-  if (password.length < 8 || password.length > 200) return NextResponse.json({ error: 'Choose a password between 8 and 200 characters.' }, { status: 400 });
+  if (password.length < 8 || password.length > 200) return NextResponse.json({ error: 'Password must contain at least 8 characters.' }, { status: 400 });
+  if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return NextResponse.json({ error: 'Incorrect password: meet all password requirements shown below the password field.' }, { status: 400 });
+  }
 
   try {
     const result = await signUp({ fullName, email, password, callbackURL: new URL('/jobs', request.url).toString() });
