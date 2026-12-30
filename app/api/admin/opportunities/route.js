@@ -82,8 +82,9 @@ export async function PATCH(request) {
     if (!validApplyUrl || officialApplyUrl.length > 2048) {
       return NextResponse.json({ error: 'Enter the verified official application URL (HTTPS).' }, { status: 400 });
     }
-    if (deadline && (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || new Date(deadline + 'T00:00:00Z').toISOString().slice(0, 10) !== deadline)) {
-      return NextResponse.json({ error: 'Deadline must use YYYY-MM-DD format.' }, { status: 400 });
+    const deadlineDate = deadline ? new Date(deadline + 'T00:00:00Z') : null;
+    if (deadline && (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || Number.isNaN(deadlineDate.getTime()) || deadlineDate.toISOString().slice(0, 10) !== deadline)) {
+      return NextResponse.json({ error: 'Deadline must be a real date in YYYY-MM-DD format.' }, { status: 400 });
     }
 
     const rows = await query(
