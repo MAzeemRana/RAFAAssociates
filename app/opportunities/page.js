@@ -20,7 +20,7 @@ export default function OpportunitiesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  return <main className="page-shell">
+  return <div className="page-shell">
     <section className="page-hero compact-hero">
       <p className="eyebrow"><span className="eyebrow-dot"/> CAREER &amp; LEARNING</p>
       <h1>Explore <em>opportunities.</em></h1>
@@ -44,5 +44,5 @@ export default function OpportunitiesPage() {
           </div>
         : <div className="empty-state"><Search/><h3>No published opportunities yet</h3><p>New opportunities will appear here after they are verified by our team.</p></div>}
     </section>
-  </main>;
+  </div>;
 }
