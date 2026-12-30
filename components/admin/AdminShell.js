@@ -3,12 +3,13 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Tags, FileText, MessageSquare, PenLine, Users, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Tags, FileText, MessageSquare, PenLine, Users, ExternalLink, Radar } from 'lucide-react';
 import { useAuth } from '../AuthProvider';
 
 const NAV = [
   ['Overview', '/admin', LayoutDashboard],
   ['Jobs', '/admin/jobs', Briefcase],
+  ['Discovered opportunities', '/admin/opportunities', Radar],
   ['Categories', '/admin/categories', Tags],
   ['Applications', '/admin/applications', FileText],
   ['Messages', '/admin/messages', MessageSquare],
