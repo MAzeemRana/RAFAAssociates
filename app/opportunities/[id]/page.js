@@ -28,8 +28,8 @@ export default function OpportunityDetailPage() {
   }, [id]);
 
   if (loading) return <div className="page-shell detail-loading">Loading opportunity…</div>;
-  if (missing) return <div className="page-shell empty-state full-empty"><h1>Opportunity not found</h1><p>This opportunity may have closed or been removed.</p><Link className="button-dark" href="/opportunities">Browse opportunities</Link></main>;
-  if (error || !opportunity) return <main className="page-shell empty-state full-empty"><h1>Couldn’t load this opportunity</h1><p>{error}</p><Link className="button-dark" href="/opportunities">Back to opportunities</Link></main>;
+  if (missing) return <div className="page-shell empty-state full-empty"><h1>Opportunity not found</h1><p>This opportunity may have closed or been removed.</p><Link className="button-dark" href="/opportunities">Browse opportunities</Link></div>;
+  if (error || !opportunity) return <div className="page-shell empty-state full-empty"><h1>Couldn’t load this opportunity</h1><p>{error}</p><Link className="button-dark" href="/opportunities">Back to opportunities</Link></div>;
 
   return <div className="page-shell detail-shell">
     <Link className="back-link" href="/opportunities"><ArrowLeft size={17} aria-hidden="true"/> Back to opportunities</Link>
@@ -54,5 +54,5 @@ export default function OpportunityDetailPage() {
         <div className="apply-trust">Application is handled by the official organization.</div>
       </aside>
     </div>
-  </main>;
+  </div>;
 }
