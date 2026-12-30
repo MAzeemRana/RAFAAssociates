@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bookmark, MapPin, Clock3, ArrowUpRight, Info } from 'lucide-react';
+import { Bookmark, MapPin, Clock3, ArrowUpRight } from 'lucide-react';
 import { avatarColor, companyInitials, relativeDate, salaryLabel, workplaceStyles } from './data';
 import { useSavedJobs } from './useSavedJobs';
 
@@ -50,6 +50,5 @@ export default function JobCard({ job }) {
       <Link className="card-arrow" href={`/jobs/${job.id}`} aria-label={`View ${job.title} at ${job.company}`}><ArrowUpRight size={19} aria-hidden="true"/></Link>
     </div>
 
-    {job.is_demo && <span className="demo-badge"><Info size={12}/> Sample</span>}
   </article>;
 }

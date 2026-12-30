@@ -1,0 +1,31 @@
+name: Discover opportunities
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 09:17 and 21:17 Pakistan time (UTC+5).
+    - cron: '17 4,16 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: career-dna-discovery
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.DISCOVERY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Search and save pending leads
+        run: node scripts/discover-opportunities.mjs
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          DISCOVERY_DATABASE_URL: ${{ secrets.DISCOVERY_DATABASE_URL }}

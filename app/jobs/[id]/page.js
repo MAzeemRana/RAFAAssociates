@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, MapPin, Clock3, Bookmark, CheckCircle2, Send, BriefcaseBusiness, Info } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock3, Bookmark, CheckCircle2, Send, BriefcaseBusiness } from 'lucide-react';
 import { useSavedJobs } from '../../../components/useSavedJobs';
 import { useAuth } from '../../../components/AuthProvider';
 import { avatarColor, companyInitials, salaryLabel } from '../../../components/data';
@@ -48,7 +48,7 @@ export default function JobDetailPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to submit application.');
       setOk(true);
-      setStatus('Your application is in. This is a sample listing, so nothing was sent to a real employer.');
+      setStatus('Your application was submitted.');
       form.reset();
     } catch (error) {
       setStatus(error.message);
@@ -69,9 +69,8 @@ export default function JobDetailPage() {
       <article className="detail-main">
         <div className="detail-company">
           <div className="company-avatar" style={{ background: avatarColor(job.company), color: '#fff' }} aria-hidden="true">{companyInitials(job.company)}</div>
-          <div><strong>{job.company}</strong><span>{job.is_demo ? 'Sample company' : 'Verified company'}</span></div>
+          <strong>{job.company}</strong>
         </div>
-        {job.is_demo && <div className="demo-note"><Info size={16} aria-hidden="true"/><p>This is a sample listing. The company and salary are invented so the job board can be demoed end to end.</p></div>}
         <p className="eyebrow">{job.category.toUpperCase()} · POSTED {job.posted_at}</p>
         <h1>{job.title}</h1>
         <div className="detail-meta">
@@ -96,7 +95,6 @@ export default function JobDetailPage() {
         <button className={`save-large${saved ? ' is-saved' : ''}`} onClick={async () => { const result = await toggle(job.id); if (result !== 'error') window.dispatchEvent(new CustomEvent('saved-toast', { detail: result === 'removed' ? 'Removed from saved jobs' : 'Saved to your shortlist' })); }} aria-pressed={saved}>
           <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true"/>{saved ? 'Saved' : 'Save this job'}
         </button>
-        <div className="apply-trust">{job.is_demo ? 'Sample listing — no real employer receives this.' : 'Your details go directly to the hiring team.'}</div>
       </aside>
     </div>
 
