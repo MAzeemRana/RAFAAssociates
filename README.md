@@ -1,6 +1,6 @@
-# CareerDNA — Neon + Cloudflare deployment
+# RAFA Associates — Neon + Cloudflare deployment
 
-CareerDNA is a Next.js 16 job board. This deployment branch moves application data to Neon PostgreSQL, uses Neon Managed Auth for accounts, and prepares the app for Cloudflare Workers through the OpenNext adapter.
+RAFA Associates is a Next.js 16 job and recruitment website. This deployment branch moves application data to Neon PostgreSQL, uses Neon Managed Auth for accounts, and prepares the app for Cloudflare Workers through the OpenNext adapter.
 
 ## Stack
 
