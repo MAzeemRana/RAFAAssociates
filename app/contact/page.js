@@ -68,10 +68,10 @@ export default function ContactPage() {
 
       <form className="contact-form" onSubmit={submit}>
         <div className="form-grid">
-          <label>First name<input name="firstName" required autoComplete="given-name" placeholder="Jane" maxLength={50}/></label>
-          <label>Last name<input name="lastName" required autoComplete="family-name" placeholder="Doe" maxLength={50}/></label>
-          <label>Email<input name="email" type="email" required autoComplete="email" placeholder="jane@example.com" maxLength={254}/></label>
-          <label>Phone number<input name="phone" type="tel" autoComplete="tel" placeholder="+1 012 345 6789" maxLength={40}/></label>
+          <label>First name<input name="firstName" required autoComplete="given-name" placeholder="e.g. Muhammad" maxLength={50}/></label>
+          <label>Last name<input name="lastName" required autoComplete="family-name" placeholder="e.g. Ahmed" maxLength={50}/></label>
+          <label>Email<input name="email" type="email" required autoComplete="email" placeholder="e.g. name@gmail.com" maxLength={254}/></label>
+          <label>Phone number<input name="phone" type="tel" autoComplete="tel" placeholder="e.g. +92 300 1234567" maxLength={40}/></label>
         </div>
         <fieldset>
           <legend>Select subject</legend>
