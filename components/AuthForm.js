@@ -29,10 +29,25 @@ export default function AuthForm({ mode = 'login' }) {
 
   async function submit(event) {
     event.preventDefault();
+    const payload = Object.fromEntries(new FormData(event.currentTarget));
+    if (signup) {
+      const enteredPassword = String(payload.password || '');
+      setPassword(enteredPassword);
+      const meetsRequirements = enteredPassword.length >= 8
+        && enteredPassword.length <= 200
+        && /[A-Z]/.test(enteredPassword)
+        && /[a-z]/.test(enteredPassword)
+        && /[0-9]/.test(enteredPassword)
+        && /[^A-Za-z0-9]/.test(enteredPassword);
+      if (!meetsRequirements) {
+        setError('Incorrect password. Please meet all the password requirements marked in red.');
+        setNotice('');
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     setNotice('');
-    const payload = Object.fromEntries(new FormData(event.currentTarget));
     try {
       const response = await fetch(`/api/auth/${signup ? 'signup' : 'login'}`, {
         method: 'POST',
