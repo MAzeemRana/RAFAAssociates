@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Contact',
-  description: 'Questions about a listing, or feedback on the site — send a note.',
+  title: 'Contact Us',
+  description: 'Contact RAFA Associates for help with job listings, applications and website feedback.',
 };
 
 export default function ContactLayout({ children }) {
