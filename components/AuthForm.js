@@ -55,6 +55,7 @@ export default function AuthForm({ mode = 'login' }) {
     const payload = Object.fromEntries(new FormData(event.currentTarget));
     if (signup) {
       const enteredPassword = String(payload.password || '');
+      const confirmPassword = String(payload.confirmPassword || '');
       setPassword(enteredPassword);
       const meetsRequirements = enteredPassword.length >= 8
         && enteredPassword.length <= 200
@@ -63,7 +64,12 @@ export default function AuthForm({ mode = 'login' }) {
         && /[0-9]/.test(enteredPassword)
         && /[^A-Za-z0-9]/.test(enteredPassword);
       if (!meetsRequirements) {
-        setError('Incorrect password. Please meet all the password requirements marked in red.');
+        setError('Please meet all password requirements marked in red.');
+        setNotice('');
+        return;
+      }
+      if (enteredPassword !== confirmPassword) {
+        setError('Your passwords do not match. Please check both fields.');
         setNotice('');
         return;
       }
@@ -122,6 +128,7 @@ export default function AuthForm({ mode = 'login' }) {
           {signup && <label className="auth-field"><span>Full name</span><div><UserRound size={17} aria-hidden="true"/><input name="fullName" type="text" autoComplete="name" placeholder="Your name" minLength={2} maxLength={100} required/></div></label>}
           <label className="auth-field"><span>Email address</span><div><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required/></div></label>
           <label className="auth-field"><span>Password</span><div><LockKeyhole size={17} aria-hidden="true"/><input name="password" type={showPassword ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'Create a strong password' : 'Enter your password'} minLength={signup ? 8 : 1} maxLength={200} required onChange={event => setPassword(event.target.value)}/><button type="button" className="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
+          {signup && <label className="auth-field"><span>Confirm password</span><div><LockKeyhole size={17} aria-hidden="true"/><input name="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Enter your password again" minLength={8} maxLength={200} required/></div></label>}
           {signup && <div aria-live="polite" style={{ marginTop: '-8px', marginBottom: '16px', display: 'grid', gap: '7px' }}>
             <p style={{ fontSize: '12px', color: 'var(--muted, #6b7280)', margin: '0 0 2px' }}>Password requirements (passwords are case-sensitive):</p>
             {passwordRules.map(rule => <div key={rule.label} style={{ display: 'flex', alignItems: 'center', gap: '8px', color: rule.valid ? '#15803d' : '#dc2626', fontSize: '12px', lineHeight: 1.4 }}>
@@ -134,6 +141,7 @@ export default function AuthForm({ mode = 'login' }) {
           {notice && <p className="auth-message auth-success" role="status">{notice}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'} <ArrowRight size={17} aria-hidden="true"/></button>
         </form>
+        <div className="auth-divider" aria-hidden="true"><span>OR</span></div>
         <button className="button-secondary auth-google" type="button" onClick={signInWithGoogle} disabled={busy}>
           <svg aria-hidden="true" viewBox="0 0 48 48" width="18" height="18">
             <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
@@ -144,7 +152,7 @@ export default function AuthForm({ mode = 'login' }) {
           Continue with Google
         </button>
         <p className="auth-switch">{signup ? 'Already have an account?' : 'New to RAFA Associates?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
-        <p className="auth-terms">Your account is securely managed by Neon Authentication.</p>
+        <p className="auth-terms">{signup ? 'By creating an account, you agree to use RAFA Associates responsibly. Your password is case-sensitive.' : 'Your account is securely protected. Never share your password with anyone.'}</p>
       </div>
     </section>
   </div>;
