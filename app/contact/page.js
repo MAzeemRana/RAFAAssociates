@@ -51,7 +51,7 @@ export default function ContactPage() {
     <section className="page-hero contact-heading">
       <p className="eyebrow">WE’RE HERE TO HELP</p>
       <h1>Contact <em>Us</em></h1>
-      <p>Questions about a listing, or feedback on the site? Send a note.</p>
+      <p>Questions about a listing, need support, or have feedback? Send us a message.</p>
     </section>
 
     <div className="contact-card">
@@ -59,9 +59,10 @@ export default function ContactPage() {
         <p className="eyebrow">SAY HELLO</p>
         <h2>Contact<br/>Information</h2>
         <p>Something on your mind? We’d love to hear from you.</p>
-        <div className="contact-detail"><Phone aria-hidden="true"/><span>{details?.contact_phone || '+1 (012) 345 6789'}</span></div>
-        <div className="contact-detail"><Mail aria-hidden="true"/><span>{details?.contact_email || 'hello@rafa-associates.example'}</span></div>
-        <div className="contact-detail"><MapPin aria-hidden="true"/><span>{details?.contact_address || '132 Dartmouth Street, Boston, Massachusetts 02156'}</span></div>
+        {details?.contact_phone && <div className="contact-detail"><Phone aria-hidden="true"/><a href={`tel:${details.contact_phone}`}>{details.contact_phone}</a></div>}
+        {details?.contact_email && <div className="contact-detail"><Mail aria-hidden="true"/><a href={`mailto:${details.contact_email}`}>{details.contact_email}</a></div>}
+        {details?.contact_address && <div className="contact-detail"><MapPin aria-hidden="true"/><span>{details.contact_address}</span></div>}
+        {!details?.contact_phone && !details?.contact_email && !details?.contact_address && <p className="contact-detail-note">Please use the form to send us a message. Our team will respond to the email address you provide.</p>}
         <div className="contact-orbit" aria-hidden="true"/>
       </aside>
 
