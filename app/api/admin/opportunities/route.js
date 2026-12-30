@@ -81,43 +81,58 @@ export async function PATCH(request) {
       return NextResponse.json({ error: 'Deadline must use YYYY-MM-DD format.' }, { status: 400 });
     }
 
-    const values = [title, organization, location, deadline || null, officialApplyUrl, description];
-    let publishedId = candidate.published_opportunity_id;
-
-    if (publishedId) {
-      await query(
-        `UPDATE public.opportunities
+    const rows = await query(
+      `WITH target AS (
+         SELECT id, kind, source_url, published_opportunity_id
+         FROM opportunity_ingest.candidates
+         WHERE id = $1
+         FOR UPDATE
+       ),
+       inserted_or_reused AS (
+         INSERT INTO public.opportunities
+           (slug, kind, title, organization, location, deadline, official_apply_url, source_url, description)
+         SELECT
+           lower(regexp_replace($2, '[^a-zA-Z0-9]+', '-', 'g')) || '-' || target.id::text,
+           target.kind, $2, $3, $4, $5, $6, target.source_url, $7
+         FROM target
+         WHERE target.published_opportunity_id IS NULL
+         ON CONFLICT (source_url) DO UPDATE
+           SET title=EXCLUDED.title, organization=EXCLUDED.organization,
+               location=EXCLUDED.location, deadline=EXCLUDED.deadline,
+               official_apply_url=EXCLUDED.official_apply_url,
+               description=EXCLUDED.description, is_active=true
+         RETURNING id
+       ),
+       updated_existing AS (
+         UPDATE public.opportunities AS opportunity
          SET title=$2, organization=$3, location=$4, deadline=$5,
              official_apply_url=$6, description=$7, is_active=true
-         WHERE id=$1`,
-        [publishedId, ...values],
-      );
-    } else {
-      const rows = await query(
-        `INSERT INTO public.opportunities
-           (slug, kind, title, organization, location, deadline, official_apply_url, source_url, description)
-         VALUES (
-           lower(regexp_replace($2, '[^a-zA-Z0-9]+', '-', 'g')) || '-' || $1::text,
-           $8, $2, $3, $4, $5, $6, $9, $7
-         )
-         ON CONFLICT (source_url) DO NOTHING
-         RETURNING id`,
-        [id, title, organization, location, deadline || null, officialApplyUrl, description, candidate.kind, candidate.source_url],
-      );
-      if (!rows.length) {
-        return NextResponse.json({ error: 'This source URL is already published. Refresh the inbox and check the existing listing.' }, { status: 409 });
-      }
-      publishedId = rows[0].id;
-    }
-
-    await query(
-      `UPDATE opportunity_ingest.candidates
-       SET title=$2, organization=$3, location=$4, deadline=$5,
-           official_apply_url=$6, description=$7, review_status='approved',
-           published_opportunity_id=$8
-       WHERE id=$1`,
-      [id, title, organization, location, deadline || null, officialApplyUrl, description, publishedId],
+         FROM target
+         WHERE opportunity.id = target.published_opportunity_id
+         RETURNING opportunity.id
+       ),
+       published AS (
+         SELECT id FROM inserted_or_reused
+         UNION ALL
+         SELECT id FROM updated_existing
+         LIMIT 1
+       ),
+       linked AS (
+         UPDATE opportunity_ingest.candidates AS candidate
+         SET title=$2, organization=$3, location=$4, deadline=$5,
+             official_apply_url=$6, description=$7, review_status='approved',
+             published_opportunity_id=published.id
+         FROM published
+         WHERE candidate.id=$1
+         RETURNING candidate.id, candidate.published_opportunity_id
+       )
+       SELECT * FROM linked`,
+      [id, title, organization, location, deadline || null, officialApplyUrl, description],
     );
+    if (!rows.length) {
+      return NextResponse.json({ error: 'Could not publish this opportunity. Refresh the inbox and try again.' }, { status: 409 });
+    }
+    const publishedId = rows[0].published_opportunity_id;
 
     return NextResponse.json({ ok: true, publishedId, message: 'Opportunity published successfully.' });
   } catch (error) {
