@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, CalendarDays, MapPin, ExternalLink } from 'lucide-react';
 
-export default function OpportunityDetailPage({ params }) {
+export default function OpportunityDetailPage() {
+  const { id } = useParams();
   const [opportunity, setOpportunity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
@@ -12,7 +14,7 @@ export default function OpportunityDetailPage({ params }) {
 
   useEffect(() => {
     let active = true;
-    Promise.resolve(params).then(({ id }) => fetch(`/api/opportunities/${id}`))
+    fetch(`/api/opportunities/${id}`)
       .then(async (response) => {
         const data = await response.json();
         if (response.status === 404) { if (active) setMissing(true); return null; }
@@ -23,7 +25,7 @@ export default function OpportunityDetailPage({ params }) {
       .catch((err) => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [params]);
+  }, [id]);
 
   if (loading) return <main className="page-shell detail-loading">Loading opportunity…</main>;
   if (missing) return <main className="page-shell empty-state full-empty"><h1>Opportunity not found</h1><p>This opportunity may have closed or been removed.</p><Link className="button-dark" href="/opportunities">Browse opportunities</Link></main>;
