@@ -8,7 +8,7 @@ import { useAuth } from './AuthProvider';
 import ThemeToggle from './ThemeToggle';
 
 const links = [
-  ['Home', '/'], ['Jobs', '/jobs'], ['Jobseekers', '/jobseekers'], ['Career path', '/career-path'], ['About', '/about']
+  ['Home', '/'], ['Jobs', '/jobs'], ['Opportunities', '/opportunities'], ['Jobseekers', '/jobseekers'], ['Career path', '/career-path'], ['About', '/about']
 ];
 
 export function Brand({ light = false }) {
