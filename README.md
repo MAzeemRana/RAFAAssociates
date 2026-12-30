@@ -76,3 +76,6 @@ After signing in, open `/admin` directly. The public navigation does not link to
 
 - **Cloudflare:** In your own terminal, run `npx wrangler login`, approve access in your browser, then run `npx wrangler whoami`. No password or token needs to be shared in chat.
 - **Neon:** Copy `.env.example` to the ignored `.env.local` and fill in the branch's database URL and Neon Auth settings on your machine. This lets local tools connect to the database; it does not grant access to the Neon Auth dashboard. Configure providers and remove login identities from the dashboard, or use separate authorized Neon project access. Keep production credentials out of Git and chat.
+
+
+NEON AND CLOUDFARE USED RAFA LOGIN WITH 2 ADMINISTRATORS CAN ACCESS THE ADMIN PANEL CASE SENSITIVE PASSWORD INSTRUCTIONS ARE ALSO USED FOR NEW ACCOUNTS 
