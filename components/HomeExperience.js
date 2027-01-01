@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, MapPin, ArrowUpRight, ArrowRight, BriefcaseBusiness, GraduationCap, Laptop, HeartPulse, Leaf, Palette, Bookmark, Sparkles, Building2, CalendarDays, CheckCircle2 } from 'lucide-react';
+import { Search, MapPin, ArrowUpRight, ArrowRight, BriefcaseBusiness, GraduationCap, Laptop, HeartPulse, Leaf, Palette, Sparkles, CalendarDays, CheckCircle2 } from 'lucide-react';
 
 const tracks = [
   { name: 'Technology & Digital', description: 'Software, data, cybersecurity and digital careers.', icon: Laptop, key: 'technology' },
