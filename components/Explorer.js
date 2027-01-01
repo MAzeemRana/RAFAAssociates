@@ -225,7 +225,11 @@ function Board({ home, tracker }) {
                 <h1>
                   {home
                     ? 'Welcome back, ' + (member.user.fullName?.split(' ')[0] || 'there')
-                    : 'Explore opportunities'}
+                    : f.kind === 'scholarship'
+                      ? 'Scholarships'
+                      : f.kind === 'other'
+                        ? 'Other opportunities'
+                        : 'Explore opportunities'}
                 </h1>
                 {search}
               </>
@@ -440,7 +444,8 @@ function Board({ home, tracker }) {
                   </div>
                   {job.apply_url && (
                     <p>
-                      Opens {new URL(job.apply_url).hostname} · Listed through {job.closes}
+                      Opens {new URL(job.apply_url).hostname}
+                      {job.closes ? ' · Apply by ' + job.closes : ' · No fixed deadline listed'}
                     </p>
                   )}
                   <div className="career-meta">

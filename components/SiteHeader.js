@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import ThemeToggle from './ThemeToggle';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Menu, X, ChevronDown, LogOut, Bell, Mail } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useAuth } from './AuthProvider';
 
 const links = [
   ['Explore', '/jobs'],
+  ['Scholarships', '/jobs?kind=scholarship'],
+  ['Opportunities', '/jobs?kind=other'],
   ['Companies', '/companies'],
 ];
 
@@ -86,6 +88,18 @@ function AccountMenu({ onNavigate }) {
       {open && (
         <div className="account-dropdown" role="menu">
           <span className="account-email">{user.email}</span>
+          {user.role === 'admin' && (
+            <Link
+              role="menuitem"
+              href="/admin"
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+            >
+              Admin dashboard
+            </Link>
+          )}
           {['Profile', 'Preferences', 'Messages', 'Alerts', 'Settings'].map((label) => (
             <Link
               key={label}
@@ -127,8 +141,35 @@ function AccountMenu({ onNavigate }) {
   );
 }
 
+function BrowseLinks({ path, kind, onNavigate }) {
+  return links.map(([label, href]) => {
+    const [pathname, query = ''] = href.split('?');
+    const active =
+      path === pathname &&
+      (pathname !== '/jobs' ||
+        new URLSearchParams(query).get('kind') === kind ||
+        (!query && !['scholarship', 'other'].includes(kind)));
+    return (
+      <Link
+        key={href}
+        href={href}
+        className={active ? 'active' : ''}
+        aria-current={active ? 'page' : undefined}
+        onClick={onNavigate}
+      >
+        {label}
+      </Link>
+    );
+  });
+}
+
+function ActiveBrowseLinks({ onNavigate }) {
+  return (
+    <BrowseLinks path={usePathname()} kind={useSearchParams().get('kind')} onNavigate={onNavigate} />
+  );
+}
+
 export default function SiteHeader() {
-  const path = usePathname();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -146,20 +187,14 @@ export default function SiteHeader() {
           {open ? <X /> : <Menu />}
         </button>
         <nav className={`main-nav${open ? ' nav-open' : ''}`} aria-label="Main navigation">
-          {links.map(([label, href]) => (
-            <Link
-              key={href}
-              href={href}
-              className={path === href ? 'active' : ''}
-              aria-current={path === href ? 'page' : undefined}
-              onClick={close}
-            >
-              {label}
-            </Link>
-          ))}
+          <Suspense fallback={<BrowseLinks onNavigate={close} />}>
+            <ActiveBrowseLinks onNavigate={close} />
+          </Suspense>
           {user && (
             <>
-              <Link href="/saved" className="saved-nav" onClick={close}>My jobs</Link>
+              <Link href="/saved" className="saved-nav" onClick={close}>
+                My jobs
+              </Link>
               <Link href="/account?view=messages" onClick={close} aria-label="Messages" title="Messages">
                 <Mail size={20} />
               </Link>

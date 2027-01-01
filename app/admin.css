@@ -370,3 +370,58 @@ a.stat-tile:hover { border-color: var(--accent); }
   .admin-header { align-items: stretch; flex-direction: column; }
   .admin-header .button-dark { width: 100%; }
 }
+
+/* Editorial listings workspace */
+.listing-admin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.admin-opportunities fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.member-panel .listing-admin-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.member-panel .listing-admin-confirm input {
+  width: auto;
+  margin: 0;
+  min-height: 0;
+  accent-color: var(--accent);
+}
+.listing-admin-list {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
+}
+.listing-admin-list > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+.listing-admin-list h3 {
+  margin: 3px 0;
+}
+.listing-admin-list .career-actions {
+  margin: 0;
+}
+.listing-admin-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .listing-admin-fields { grid-template-columns: minmax(0, 1fr); }
+}

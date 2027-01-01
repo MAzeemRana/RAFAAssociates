@@ -21,7 +21,7 @@ export async function GET() {
   try {
     const sql = getNeonSql();
     const rows =
-      await sql`SELECT *,deadline::text AS closes FROM opportunity_ingest.candidates WHERE review_status!='rejected' ORDER BY discovered_at DESC`;
+      await sql`SELECT *,deadline::text AS closes FROM opportunity_ingest.candidates WHERE review_status!='rejected' AND search_query <> 'Admin-managed listing' ORDER BY discovered_at DESC`;
     return Response.json({ rows, config: await clock().catch(() => null) });
   } catch {
     return fail('Check Neon inbox migration.', 503);

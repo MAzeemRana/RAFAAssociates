@@ -38,6 +38,7 @@ export default function AdminOverviewPage() {
         <h1>Overview</h1>
         <p>Everything on the site at a glance.</p>
       </div>
+      <Link className="button-dark" href="/admin/opportunities">Manage scholarships & opportunities</Link>
     </header>
 
     <ul className="stat-row">
