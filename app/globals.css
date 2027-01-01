@@ -232,9 +232,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   flex: 0 0 auto;
 }
 .brand sup { font-family: var(--sans); font-size: var(--step--2); letter-spacing: 0; vertical-align: top; margin-left: 1px; }
-.brand-mark { width: 34px; height: 39px; color: var(--accent); flex: 0 0 auto; }
+.brand-mark { width: 64px; height: 48px; object-fit: contain; border-radius: 4px; background: #fff; flex: 0 0 auto; }
 .brand-light { color: var(--on-dark); }
-.brand-light .brand-mark { color: #6eaeff; }
+.brand-light .brand-mark { background: #fff; }
 
 .main-nav {
   display: flex;
