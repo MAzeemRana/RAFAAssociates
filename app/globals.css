@@ -232,7 +232,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   flex: 0 0 auto;
 }
 .brand sup { font-family: var(--sans); font-size: var(--step--2); letter-spacing: 0; vertical-align: top; margin-left: 1px; }
-.brand-mark { width: 82px; height: 54px; object-fit: contain; border-radius: 0; background: transparent; flex: 0 0 auto; }
+.brand-mark { width: 82px; height: 54px; object-fit: contain; border-radius: 0; background: transparent; flex: 0 0 auto; filter: hue-rotate(82deg) saturate(1.18); }
 .brand-light { color: var(--on-dark); }
 .brand-light .brand-mark { background: transparent; }
 
@@ -1363,7 +1363,7 @@ body { background: #f6f5ec; color: #17251f; }
 .site-footer { background: #f0efe5; border-top: 1px solid #e1e2d7; color: #26382f; }
 .site-footer .brand { color: #174b3d; }
 .site-footer .brand-light { color: #174b3d; }
-.site-footer .brand-mark { filter: none; }
+.site-footer .brand-mark { filter: hue-rotate(82deg) saturate(1.18); }
 .site-footer .footer-bottom { border-color: #d8ddd3; }
 .rafa-home { background: #f6f5ec; color: #17251f; padding-bottom: 70px; }
 .rafa-home a { color: inherit; }
