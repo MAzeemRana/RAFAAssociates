@@ -14,6 +14,7 @@ const links = [
 export function Brand({ light = false }) {
   return <Link className={`brand${light ? ' brand-light' : ''}`} href="/" aria-label="RAFA Associates home">
     <img className="brand-mark" src="/rafa-logo.webp" alt="RAFA" />
+    <span className="brand-name">RAFA Associates</span>
   </Link>;
 }
 
