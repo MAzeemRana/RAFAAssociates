@@ -20,27 +20,33 @@ export default function AdminOverviewPage() {
       .catch((err) => setError(err.message));
   }, []);
 
-  if (error) return <div className="admin-error" role="alert">{error}</div>;
-  if (!data) return <div className="admin-loading" role="status">Loading dashboard…</div>;
-
-  const { stats, applications, messages } = data;
-  const tiles = [
+  const { stats, applications, messages } = data || {};
+  const tiles = stats ? [
     ['Open jobs', stats.jobs, '/admin/jobs', Briefcase],
     ['Categories', stats.categories, '/admin/categories', Tags],
     ['Applications', stats.applications, '/admin/applications', FileText],
     ['Messages', stats.messages, '/admin/messages', MessageSquare],
     ['Saved jobs', stats.saved, null, Bookmark],
-  ];
+  ] : [];
 
   return <>
     <header className="admin-header">
       <div>
-        <h1>Overview</h1>
+        <h1>Admin dashboard</h1>
         <p>Everything on the site at a glance.</p>
       </div>
       <Link className="button-dark" href="/admin/opportunities">Manage scholarships & opportunities</Link>
     </header>
 
+    <nav className="career-actions" aria-label="Manage website">
+      <Link className="button-secondary" href="/admin/jobs">Manage jobs</Link>
+      <Link className="button-secondary" href="/admin/discovery">Review imported listings</Link>
+      <Link className="button-secondary" href="/admin/settings">Edit site content</Link>
+      <Link className="button-secondary" href="/admin/users">Manage accounts</Link>
+    </nav>
+    {error && <p className="admin-error" role="alert">{error}</p>}
+    {!data && !error && <p role="status">Loading website activity…</p>}
+    {data && <>
     <ul className="stat-row">
       {tiles.map(([label, value, href, Icon]) => {
         const body = <>
@@ -84,5 +90,6 @@ export default function AdminOverviewPage() {
           </li>)}</ul>
         : <p className="admin-empty">No messages yet.</p>}
     </section>
+    </>}
   </>;
 }

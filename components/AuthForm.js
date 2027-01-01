@@ -16,10 +16,13 @@ export default function AuthForm({ mode = 'login' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [adminLogin, setAdminLogin] = useState(false);
 
   // The auth callback redirects here with a reason when confirmation fails.
   useEffect(() => {
-    const reason = new URLSearchParams(window.location.search).get('error');
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get('error');
+    setAdminLogin(params.get('destination') === 'admin');
     if (reason === 'confirmation_failed') setError('That confirmation link has expired. Try signing up again or request a reset.');
     else if (reason === 'missing_code') setError('That link was incomplete. Open the newest one from your inbox.');
     else if (reason === 'google_sign_in') setError('Google sign-in could not be completed. Please try again.');
@@ -30,11 +33,18 @@ export default function AuthForm({ mode = 'login' }) {
     setError('');
     setNotice('');
     try {
-      const { origin } = window.location;
+      const { origin, search } = window.location;
+      const adminRequested = new URLSearchParams(search).get('destination') === 'admin';
+      const callback = new URL('/auth/google/callback', origin);
+      const errorCallback = new URL('/login?error=google_sign_in', origin);
+      if (adminRequested) {
+        callback.searchParams.set('destination', 'admin');
+        errorCallback.searchParams.set('destination', 'admin');
+      }
       const { error: authError } = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: new URL('/auth/google/callback', origin).href,
-        errorCallbackURL: new URL('/login?error=google_sign_in', origin).href,
+        callbackURL: callback.href,
+        errorCallbackURL: errorCallback.href,
       });
       if (authError) throw authError;
     } catch {
@@ -64,7 +74,8 @@ export default function AuthForm({ mode = 'login' }) {
         return;
       }
       // Admins land in the panel; everyone else goes where they expect to land.
-      const destination = !signup && result.user?.role === 'admin' ? '/admin' : '/';
+      const adminRequested = new URLSearchParams(window.location.search).get('destination') === 'admin';
+      const destination = !signup && (adminRequested || result.user?.role === 'admin') ? '/admin' : '/';
       const admin = destination === '/admin';
       setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : admin ? 'You’re signed in. Opening the admin panel…' : 'You’re signed in. Taking you to the jobs…');
       window.setTimeout(() => { window.location.assign(destination); }, 650);
@@ -91,7 +102,7 @@ export default function AuthForm({ mode = 'login' }) {
       <div className="auth-mobile-brand"><Brand /></div>
       <div className="auth-panel">
         <p className="eyebrow">{signup ? 'START YOUR NEXT CHAPTER' : 'WELCOME BACK'}</p>
-        <h2>{signup ? 'Create your account' : 'Good to see you again.'}</h2>
+        <h2>{signup ? 'Create your account' : adminLogin ? 'Sign in to the admin dashboard' : 'Good to see you again.'}</h2>
         <p className="auth-subtitle">{signup ? 'A few details and you’re on your way.' : 'Sign in to pick up where you left off.'}</p>
         <div className="auth-tabs" role="group" aria-label="Account access">
           <Link className={!signup ? 'selected' : ''} aria-current={!signup ? 'page' : undefined} href="/login">Log in</Link>
