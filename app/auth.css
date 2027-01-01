@@ -97,7 +97,7 @@ body:has(.auth-page) main { min-height: 100svh; }
   color: var(--muted);
   transition: border-color var(--fast), box-shadow var(--fast);
 }
-.auth-field > div:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(11, 92, 173, .12); }
+.auth-field > div:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(39, 104, 72, .16); }
 .auth-field input {
   min-width: 0;
   flex: 1;
