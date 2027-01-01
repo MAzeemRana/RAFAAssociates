@@ -232,9 +232,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   flex: 0 0 auto;
 }
 .brand sup { font-family: var(--sans); font-size: var(--step--2); letter-spacing: 0; vertical-align: top; margin-left: 1px; }
-.brand-mark { width: 64px; height: 48px; object-fit: contain; border-radius: 4px; background: #fff; flex: 0 0 auto; }
+.brand-mark { width: 82px; height: 54px; object-fit: contain; border-radius: 0; background: transparent; flex: 0 0 auto; }
 .brand-light { color: var(--on-dark); }
-.brand-light .brand-mark { background: #fff; }
+.brand-light .brand-mark { background: transparent; }
 
 .main-nav {
   display: flex;
@@ -1238,7 +1238,7 @@ main { min-height: 70vh; }
   :root { --gutter: 1.125rem; }
   .site-header { height: 68px; }
   .brand { font-size: var(--step-1); }
-  .brand-mark { width: 30px; height: 34px; }
+  .brand-mark { width: 68px; height: 45px; }
   .menu-toggle { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
   .main-nav {
     display: none;
@@ -1326,7 +1326,7 @@ main { min-height: 70vh; }
 
 @media (max-width: 400px) {
   .brand { font-size: var(--step-0); }
-  .brand-mark { width: 26px; height: 30px; }
+  .brand-mark { width: 64px; height: 42px; }
   .home-hero h1 { font-size: var(--step-4); }
   .search-field input { font-size: var(--step--1); }
   .job-card { padding: var(--space-4); }
