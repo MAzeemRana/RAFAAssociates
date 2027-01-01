@@ -5,22 +5,22 @@
    Every value below is the only place a raw color, size, or radius lives.
    Components reference tokens; nothing hardcodes a hex. */
 :root {
-  --ink: #161616;
-  --ink-2: #3d4348;
-  --muted: #5f646a;
-  --line: #dcdcdc;
-  --line-soft: #ececec;
-  --paper: #f4f5f6;
+  --ink: #202923;
+  --ink-2: #354b40;
+  --muted: #516459;
+  --line: #d4dfd6;
+  --line-soft: #e3eae3;
+  --paper: #f7f5ed;
   --white: #fff;
   /* Surfaces that stay dark in both themes, and the text that sits on them. */
-  --dark-surface: #111;
+  --dark-surface: #163d32;
   --on-dark: #fff;
-  --on-dark-muted: #a9a9a9;
-  --hint-ink: #173a5e;
+  --on-dark-muted: #c9ded0;
+  --hint-ink: #163d32;
 
-  --accent: #0b5cad;
-  --accent-dark: #084a8c;
-  --accent-soft: #e8f1fb;
+  --accent: #165641;
+  --accent-dark: #10392c;
+  --accent-soft: #e6f0e5;
   --on-accent: #fff;
 
   --danger: #8f2424;
@@ -30,7 +30,7 @@
   --warning: #6b4a00;
   --warning-soft: #fff8e9;
   --warning-line: #f0dfb9;
-  --focus: #2563eb;
+  --focus: #34785b;
 
   --space-1: .25rem;
   --space-2: .5rem;
@@ -67,63 +67,6 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   --fast: 140ms;
 }
-
-/* Dark theme. Lighter surfaces carry height instead of shadows, and the accent
-   is desaturated so it does not vibrate against a dark ground. */
-:root[data-theme="dark"] {
-  --ink: #f1f3f5;
-  --ink-2: #c3c8cd;
-  --muted: #9aa1a8;
-  --line: #626c77;
-  --line-soft: #2b323a;
-  --paper: #1b2026;
-  --white: #12161a;
-  --dark-surface: #0d1114;
-  --on-dark: #f5f7f9;
-  --on-dark-muted: #a9b1b9;
-  --hint-ink: #cfe2f6;
-
-  --accent: #7ab6ff;
-  --accent-dark: #9ccbff;
-  --accent-soft: #1c2937;
-  --on-accent: #0b1420;
-
-  --danger: #ff9b9b;
-  --danger-soft: #2c1b1b;
-  --success: #7ee2b0;
-  --success-soft: #14261e;
-  --warning: #f2cf8a;
-  --warning-soft: #2a2317;
-  --warning-line: #4a3d24;
-  --focus: #7ab6ff;
-}
-
-:root[data-theme="dark"] .site-header,
-:root[data-theme="dark"] .site-footer,
-:root[data-theme="dark"] .nav-cta,
-:root[data-theme="dark"] .button-dark,
-:root[data-theme="dark"] .career-banner { color-scheme: dark; }
-:root[data-theme="dark"] .site-header { background: var(--white); border-bottom-color: var(--line); }
-:root[data-theme="dark"] .site-footer { background: #0d1114; }
-:root[data-theme="dark"] .career-banner { background: #0d1114; }
-:root[data-theme="dark"] .button-dark { background: var(--accent); color: var(--on-accent); }
-:root[data-theme="dark"] .button-dark:hover { background: var(--accent-dark); }
-:root[data-theme="dark"] .button-light { background: var(--on-dark); color: #12161a; }
-:root[data-theme="dark"] .job-card { background: var(--white); }
-:root[data-theme="dark"] .job-card:hover { box-shadow: 0 10px 26px rgba(0, 0, 0, .45); }
-:root[data-theme="dark"] .company-avatar { border: 1px solid rgba(255, 255, 255, .14); }
-:root[data-theme="dark"] .search-panel { border-color: var(--line); }
-:root[data-theme="dark"] .skeleton-card {
-  background: linear-gradient(100deg, #232a31 20%, #2c343c 40%, #232a31 60%);
-  background-size: 200% 100%;
-}
-:root[data-theme="dark"] .contact-info { background: #0d1114; }
-:root[data-theme="dark"] .auth-art { background: #0d1114; }
-:root[data-theme="dark"] .account-dropdown { background: var(--paper); }
-:root[data-theme="dark"] .save-toast { background: #e9edf1; color: #12161a; }
-:root[data-theme="dark"] .contact-form input,
-:root[data-theme="dark"] .contact-form textarea { background: transparent; }
-:root[data-theme="dark"] .path-card:hover { color: var(--accent); }
 
 .theme-toggle {
   display: grid;
@@ -683,7 +626,7 @@ main { min-height: 70vh; }
   gap: var(--space-8);
   padding-block: var(--space-10);
 }
-.career-banner .eyebrow { color: #a9a9a9; }
+.career-banner .eyebrow { color: #c9ded0; }
 .career-banner h2 {
   font-size: var(--step-3);
   letter-spacing: -.02em;
@@ -747,7 +690,7 @@ main { min-height: 70vh; }
   grid-template-columns: 1fr 1fr;
   gap: var(--space-8);
 }
-.footer-inner > div:first-child p { color: #a9a9a9; margin: var(--space-3) 0 0; font-size: var(--step--1); line-height: 1.8; }
+.footer-inner > div:first-child p { color: #c9ded0; margin: var(--space-3) 0 0; font-size: var(--step--1); line-height: 1.8; }
 .footer-links { display: flex; justify-content: flex-end; gap: clamp(var(--space-8), 8vw, 6rem); }
 .footer-links > div { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--step--1); color: #adadad; }
 .footer-links strong { color: var(--on-dark); margin-bottom: var(--space-1); }
@@ -1280,3 +1223,38 @@ main { min-height: 70vh; }
   .search-field input { font-size: var(--step--1); }
   .job-card { padding: var(--space-4); }
 }
+
+:root {color-scheme:light}
+body {background:var(--paper);color:var(--ink)}
+input,textarea,select,option {color:var(--ink);background:white}
+input::placeholder,textarea::placeholder {color:#52665b;opacity:1}
+.home-hero {background:radial-gradient(ellipse at 95% 110%,#337454,transparent 55%),#163d32}
+.home-hero :is(h1,.hero-copy,.hero-note,.hero-preview-label,.eyebrow),.auth-art h1,.career-banner h2,.contact-info h2,.site-footer strong {color:#f7f5ed}
+.home-hero :is(h1 em,.hero-note svg),.auth-art h1 em,.career-banner h2 em,.contact-info a,.auth-art-mark {color:#d5f36a}
+.home-hero .search-panel,.mini-card,.sheet,.listing {background:white;color:var(--ink)}
+.home-hero .search-submit,.home-hero .search-submit:hover {background:#d5f36a;color:#163d32}
+.hero-inner:has(.hero-preview[hidden]) {grid-template-columns:1fr;text-align:center}
+.hero-preview[hidden]{display:none}
+.hero-inner:has(.hero-preview[hidden]) :is(h1,.hero-copy,.search-panel){margin-inline:auto;max-width:780px}
+.hero-inner:has(.hero-preview[hidden]) .hero-note{justify-content:center}
+.home-hero h1,.page-hero h1,.discovery h2,.brand {font-family:Georgia,serif;letter-spacing:-.035em}
+.auth-art,.contact-info,.career-banner,.site-footer {background:#163d32;color:#f7f5ed}
+:is(.auth-art,.contact-info,.career-banner,.site-footer) :is(h1,h2,h3,p,small,strong,.brand-light,.eyebrow){color:#f7f5ed}
+.job-card,.filter-panel,.path-card,.stat-tile,.admin-table,.account-dropdown {background:white;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.discovery {min-width:0;overflow-wrap:anywhere;margin-block:2rem}
+.results-column .discovery {width:100%;padding:0;margin-top:0}
+.discovery h2 {font-size:clamp(1.8rem,4vw,2.8rem)}
+.discovery :is(button,select,input:not([type=checkbox]),.listing a){padding:.7rem 1rem;border-radius:10px;border:1px solid #b9cdbb;background:white;color:#163d32;max-width:100%;margin:4px 5px 4px 0}
+.discovery button:hover,.discovery button[aria-pressed=true],.discovery .listing a,.discovery form button:first-of-type{background:#163d32;color:white}
+.discovery button:disabled{opacity:.6}
+.sheet,.listing {border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,24px);margin:12px 0}
+.sheet summary{cursor:pointer;font-weight:700}
+.sheet label{display:inline-block;margin:8px}
+.sheet form label,.sheet form input:not([type=checkbox]){display:block;width:100%;margin-inline:0}
+.sheet a{text-decoration:underline;color:var(--accent)}
+.listing,.choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.listing{justify-content:space-between}
+.listing h3{margin:.35rem 0}
+.listing p,.listing small{color:var(--muted);margin:0}
+.listing a small{display:block;color:#e2f3e9}
+.listing a:hover{outline:3px solid #b9cdbb}

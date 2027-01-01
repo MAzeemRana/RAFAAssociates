@@ -8,6 +8,7 @@ import { useAuth } from '../AuthProvider';
 
 const NAV = [
   ['Overview', '/admin', LayoutDashboard],
+  ['Discovery', '/admin/discovery', ExternalLink],
   ['Jobs', '/admin/jobs', Briefcase],
   ['Categories', '/admin/categories', Tags],
   ['Applications', '/admin/applications', FileText],

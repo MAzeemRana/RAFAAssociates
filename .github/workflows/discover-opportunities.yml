@@ -2,10 +2,6 @@ name: Discover opportunities
 
 on:
   workflow_dispatch:
-  schedule:
-    # 09:17 and 21:17 Pakistan time (UTC+5).
-    - cron: '17 4,16 * * *'
-
 permissions:
   contents: read
 

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import Opportunities from './Opportunities';
 import JobCard from './JobCard';
 
 export default function HomeExperience() {
@@ -52,7 +53,7 @@ export default function HomeExperience() {
     if (category !== 'All roles') params.set('category', category);
     const qs = params.toString();
     if (qs) router.push(`/jobs?${qs}`);
-    else document.getElementById('opportunities')?.scrollIntoView({ behavior: 'smooth' });
+    else router.push('/jobs');
   }
 
   return <>
@@ -61,7 +62,7 @@ export default function HomeExperience() {
         <div className="hero-copy-block">
           <p className="eyebrow">{settings?.hero_eyebrow || 'Your next chapter starts here'}</p>
           <h1>{settings?.hero_heading || 'Find the role that fits what you already know.'}</h1>
-          <p className="hero-copy">{settings?.hero_copy || 'Search every opening by title, company, or place. Save the ones worth a second look and apply without leaving the page.'}</p>
+          <p className="hero-copy">{settings?.hero_copy || 'Search every opening by title, company, or place. Save the ones worth a second look and follow official application links.'}</p>
           <form className="search-panel" onSubmit={search} role="search">
             <label className="search-field">
               <Search size={20} aria-hidden="true"/>
@@ -78,10 +79,10 @@ export default function HomeExperience() {
               <Search size={18} aria-hidden="true"/><span>Search jobs</span>
             </button>
           </form>
-          <p className="hero-note"><Sparkles size={15} aria-hidden="true"/>{loading ? 'Loading the current openings…' : failed ? 'Openings are temporarily unavailable.' : jobs.length ? 'Browse the current openings.' : 'No openings are listed right now.'}</p>
+          <p className="hero-note"><Sparkles size={15} aria-hidden="true"/>{loading ? 'Loading the current openings…' : failed ? 'Openings are temporarily unavailable.' : jobs.length ? 'Browse the current openings.' : 'Explore jobs, scholarships and internships.'}</p>
         </div>
 
-        <div className="hero-preview" aria-hidden="true">
+        <div className="hero-preview" hidden={!loading && !preview.length} aria-hidden="true">
           <p className="hero-preview-label">Latest openings</p>
           <div className="job-grid" style={{ gridTemplateColumns: 'minmax(0,1fr)', gap: 'var(--space-3)' }}>
             {(loading ? [1, 2, 3] : preview).map((item, index) => loading
@@ -98,7 +99,8 @@ export default function HomeExperience() {
       </div>
     </section>
 
-    <section className="opportunities section-wrap" id="opportunities">
+    <Opportunities compact q={query} location={location}/>
+    {(!loading && !failed && !jobs.length) ? null : <section className="opportunities section-wrap" id="opportunities">
       <div className="section-heading">
         <div>
           <p className="eyebrow">The right opportunity</p>
@@ -122,7 +124,7 @@ export default function HomeExperience() {
         <div><strong>One search, every opening.</strong><p>Filter by place and work style on the jobs page.</p></div>
         <Link href="/jobs" className="button-dark">Browse all jobs <ArrowUpRight size={16} aria-hidden="true"/></Link>
       </div>
-    </section>
+    </section>}
 
     <section className="career-banner">
       <div className="career-banner-inner">
@@ -145,7 +147,7 @@ export default function HomeExperience() {
           <Link href="/saved">See saved jobs</Link>
         </li>
         <li>
-          <div><h3>Apply in one form</h3><p>Name, email, and an optional note. Your details go straight to the application record.</p></div>
+          <div><h3>Apply directly</h3><p>External listings open the provider's application page.</p></div>
           <Link href="/jobs">Find a role</Link>
         </li>
       </ol>

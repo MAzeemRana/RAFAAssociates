@@ -67,3 +67,19 @@ GRANT EXECUTE ON FUNCTION opportunity_ingest.reserve_search() TO career_discover
 GRANT EXECUTE ON FUNCTION opportunity_ingest.submit_candidates(jsonb) TO career_discovery;
 
 COMMIT;
+ALTER TABLE opportunity_ingest.candidates
+ ADD COLUMN IF NOT EXISTS employer text,
+ ADD COLUMN IF NOT EXISTS place text,
+ ADD COLUMN IF NOT EXISTS profession text,
+ ADD COLUMN IF NOT EXISTS apply_url text,
+ ADD COLUMN IF NOT EXISTS deadline date,
+ ADD COLUMN IF NOT EXISTS published timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS live_destination ON opportunity_ingest.candidates(apply_url) WHERE review_status='approved';
+CREATE TABLE IF NOT EXISTS opportunity_ingest.runs(day date PRIMARY KEY);
+CREATE OR REPLACE FUNCTION opportunity_ingest.claim_day() RETURNS boolean
+LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
+ WITH added AS (INSERT INTO opportunity_ingest.runs VALUES ((now() AT TIME ZONE 'Asia/Karachi')::date)
+ ON CONFLICT DO NOTHING RETURNING day) SELECT EXISTS(SELECT FROM added);
+$$;
+REVOKE ALL ON FUNCTION opportunity_ingest.claim_day() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION opportunity_ingest.claim_day() TO career_discovery;

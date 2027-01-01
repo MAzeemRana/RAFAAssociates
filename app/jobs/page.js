@@ -1,5 +1,6 @@
 'use client';
 
+import Opportunities from '../../components/Opportunities';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, SlidersHorizontal } from 'lucide-react';
@@ -74,14 +75,15 @@ function JobsBrowser() {
       </aside>
 
       <section className="results-column" aria-labelledby="results-heading" aria-busy={loading}>
+        <Opportunities q={q} location={location}/>
         <div className="results-head">
-          <div><h2 id="results-heading">Open positions</h2><p>{loading ? 'Searching…' : `${jobs.length} opportunit${jobs.length === 1 ? 'y' : 'ies'} to explore`}</p></div>
+          <div><h2 id="results-heading">On-site applications</h2><p>{loading ? 'Searching…' : `${jobs.length} opportunit${jobs.length === 1 ? 'y' : 'ies'} to explore`}</p></div>
         </div>
         {!user && <p className="signin-hint">Saved jobs stick around on this device. <a href="/login">Log in</a> to keep them on your account.</p>}
         {loading ? <div className="job-grid" aria-hidden="true">{[1, 2, 3, 4].map((n) => <div className="skeleton-card" key={n}/>)}</div>
           : failed ? <div className="empty-state"><Search/><h3>Search didn’t load</h3><p>Check your connection and try again.</p><button className="button-secondary" onClick={() => window.location.reload()}>Reload</button></div>
           : jobs.length ? <div className="job-grid">{jobs.map((job) => <JobCard key={job.id} job={job}/>)}</div>
-          : <div className="empty-state"><Search/><h3>No roles found</h3><p>Try broadening your search or clearing a filter.</p><button className="button-secondary" onClick={clear}>Show all jobs</button></div>}
+          : <div className="empty-state"><Search/><h3>No matching internal roles</h3><p>Try broadening your search or clearing a filter.</p><button className="button-secondary" onClick={clear}>Show all jobs</button></div>}
       </section>
     </div>
   </div>;

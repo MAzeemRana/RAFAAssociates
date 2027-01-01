@@ -14,7 +14,7 @@ function cleanUrl(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
-    url.hash = '';
+    if (url.hash === "#") url.hash = "";
     for (const key of [...url.searchParams.keys()]) {
       if (key.toLowerCase().startsWith('utm_') || trackingKeys.has(key.toLowerCase())) {
         url.searchParams.delete(key);
@@ -44,21 +44,27 @@ export function toCandidates(results, kind, query) {
   return [...unique.values()].slice(0, 8);
 }
 
-async function run() {
-  const { DISCOVERY_DATABASE_URL, TAVILY_API_KEY } = process.env;
+export async function run(env = process.env, kinds = ['job','scholarship','other']) {
+  const fields = 'medicine nursing|engineering construction|teaching research|banking finance|software IT|agriculture veterinary|marketing sales|drivers logistics|electricians technicians|legal HR|design media|hospitality tourism|NGO development|manufacturing labour|retail customer support|administration accounting|security police|pharmacy laboratory|energy mining|architecture surveying|telecom networking|social work|food processing|aviation maritime'.split('|');
+  const offset = Math.floor((Date.now()+18000000)/86400000)*11;
+  const daily = [...queries,['job','Pakistan government vacancies latest official apply'],['job','Pakistan provincial public service commission vacancies latest'],['job','international remote hiring Pakistan apply now'],
+    ...Array.from({length:11},(_,i)=>['job',fields[(offset+i)%fields.length]+' jobs Pakistan latest vacancy apply employer careers'])];
+  const { DISCOVERY_DATABASE_URL, TAVILY_API_KEY } = env;
   if (!DISCOVERY_DATABASE_URL || !TAVILY_API_KEY) {
     throw new Error('Set DISCOVERY_DATABASE_URL and TAVILY_API_KEY before running discovery.');
   }
   const sql = neon(DISCOVERY_DATABASE_URL);
   let imported = 0;
   let attempted = 0;
-  for (const [kind, query] of queries) {
-    const [usage] = await sql`SELECT opportunity_ingest.reserve_search() AS allowed`;
-    if (!usage?.allowed) {
-      console.log('Monthly search cap reached. Stopping without more API calls.');
-      break;
-    }
-    attempted++;
+  const selected = daily.filter(([kind]) => kinds.includes(kind));
+  let failures = 0;
+  for (let start=0; start<selected.length; start+=4) {
+    const group=selected.slice(start,start+4);
+    const reservations=await sql.transaction(group.map(()=>sql`SELECT opportunity_ingest.reserve_search() AS allowed`));
+    const batch=group.filter((_,i)=>reservations[i][0].allowed);
+    if (!batch.length) break;
+    attempted+=batch.length;
+    const results=await Promise.allSettled(batch.map(async ([kind,query])=>{
     const response = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: { Authorization: `Bearer ${TAVILY_API_KEY}`, 'Content-Type': 'application/json' },
@@ -76,18 +82,23 @@ async function run() {
     if (!response.ok) throw new Error(`Tavily search failed (HTTP ${response.status}). No automatic retry.`);
     const data = await response.json();
     if (!Array.isArray(data.results)) throw new Error('Tavily returned an unexpected result format.');
-    const candidates = toCandidates(data.results, kind, query);
-    if (!candidates.length) continue;
-    const [result] = await sql`SELECT opportunity_ingest.submit_candidates(${JSON.stringify(candidates)}::jsonb) AS inserted`;
-    imported += result.inserted;
-    console.log(`Search ${attempted} (${kind}): ${result.inserted} new leads.`);
+    return toCandidates(data.results, kind, query);
+    }));
+    failures+=results.filter(r=>r.status==='rejected').length;
+    const candidates=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
+    for(let i=0;i<candidates.length;i+=20){
+      const [result]=await sql`SELECT opportunity_ingest.submit_candidates(${JSON.stringify(candidates.slice(i,i+20))}::jsonb) AS inserted`;
+      imported+=result.inserted;
+    }
   }
-  console.log(`Finished: ${attempted} searches reserved; ${imported} new leads for review. Nothing published.`);
+  if(!attempted)return 'Monthly search limit reached';
+  if(failures===attempted)throw Error('Tavily searches failed. Check key and quota.');
+  return `Finished: ${attempted} searches reserved; ${failures} failed; ${imported} new leads for review. Nothing published.`;
 }
 
 if (import.meta.main) {
   try {
-    await run();
+    console.log(await run());
   } catch (error) {
     // Do not print database/server payloads, headers or credentials in CI logs.
     console.error(error instanceof Error && /^(Set DISCOVERY|Tavily )/.test(error.message)

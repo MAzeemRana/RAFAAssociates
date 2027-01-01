@@ -13,9 +13,7 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning><head>
-    <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('careerdna-theme');if(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t}catch(e){}` }}/>
-  </head><body>
+  return <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning><body>
     <a className="skip-link" href="#main">Skip to content</a>
     <AuthProvider>
       <SiteHeader/>
