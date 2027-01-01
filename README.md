@@ -57,16 +57,9 @@ For Git-connected Workers Builds, deploy the production branch using `npm run de
 
 ## Administrator access
 
-New signups receive the `user` role. After creating your own account, retrieve its user ID from Neon Auth and promote it in Neon SQL Editor:
+New signups receive the `user` role. To promote an existing account, open [promote-admin.sql](database/promote-admin.sql), replace the email with the exact registered email, and run it in Neon SQL Editor on the production branch and database used by the Worker. It resolves the real Neon Auth user ID and grants the role in `public.user_roles` only when exactly one identity matches.
 
-```sql
-INSERT INTO public.user_roles (user_id, role)
-VALUES ('PASTE_YOUR_NEON_AUTH_USER_ID', 'admin')
-ON CONFLICT (user_id)
-DO UPDATE SET role = 'admin', updated_at = NOW();
-```
-
-Do not promote unknown accounts. The role table is separate from Neon Auth's internal tables.
+Check that the result is **Admin access granted**, and that the returned user ID matches the ID on the admin access screen. If the account is not found, check the branch and registered address before retrying. Do not promote unknown accounts. A role record is not an account and does not set a password.
 
 Sign in and open the [production admin dashboard](https://rafaassociates.getcareer.workers.dev/admin). Signed-in admins also see **Admin dashboard** in the account menu. The server checks the role before rendering the admin layout; admin APIs continue to check the role separately.
 
