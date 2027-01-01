@@ -10,6 +10,7 @@ const display = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font
 export const metadata = {
   title: { default: 'RAFA Associates — Find your next right role', template: '%s — RAFA Associates' },
   description: 'Search opportunities that fit your skills, goals, and next career chapter.',
+  icons: { icon: '/rafa-logo.webp', shortcut: '/rafa-logo.webp', apple: '/rafa-logo.webp' },
 };
 
 export default function RootLayout({ children }) {
