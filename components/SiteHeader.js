@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import ThemeToggle from './ThemeToggle';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, ChevronDown, LogOut, Bell, Mail } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -9,7 +10,6 @@ import { useAuth } from './AuthProvider';
 const links = [
   ['Explore', '/jobs'],
   ['Companies', '/companies'],
-  ['Post a job', '/post'],
 ];
 
 export function Brand({ light = false }) {
@@ -157,11 +157,9 @@ export default function SiteHeader() {
               {label}
             </Link>
           ))}
-          <Link href="/saved" className="saved-nav" onClick={close}>
-            My jobs
-          </Link>
           {user && (
             <>
+              <Link href="/saved" className="saved-nav" onClick={close}>My jobs</Link>
               <Link href="/account?view=messages" onClick={close} aria-label="Messages" title="Messages">
                 <Mail size={20} />
               </Link>
@@ -182,6 +180,7 @@ export default function SiteHeader() {
             </Link>
           )}
         </nav>
+        <ThemeToggle />
       </div>
     </header>
   );

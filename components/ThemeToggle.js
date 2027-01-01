@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
 
 const KEY = 'careerdna-theme';
 
@@ -13,7 +12,7 @@ export default function ThemeToggle() {
   }, []);
 
   function toggle() {
-    const next = theme === 'dark' ? 'light' : 'dark';
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     setTheme(next);
     try {
@@ -24,7 +23,7 @@ export default function ThemeToggle() {
   }
 
   const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
-  return <button className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
-    {theme === 'dark' ? <Sun size={18} aria-hidden="true"/> : <Moon size={18} aria-hidden="true"/>}
+  return <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
+    <span aria-hidden="true">{theme === 'dark' ? '\u2600\uFE0F' : '\uD83C\uDF19'}</span>
   </button>;
 }

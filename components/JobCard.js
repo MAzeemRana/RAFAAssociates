@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { Bookmark, MapPin, Clock3, ArrowUpRight } from 'lucide-react';
 import { avatarColor, companyInitials, relativeDate, salaryLabel, workplaceStyles } from './data';
+import { useAuth } from './AuthProvider';
 import { useSavedJobs } from './useSavedJobs';
 
 export default function JobCard({ job }) {
+  const { user } = useAuth();
   const { has, toggle, busy } = useSavedJobs();
   const saved = has(job.id);
 
@@ -21,13 +23,13 @@ export default function JobCard({ job }) {
       <div className="company-avatar" style={{ background: avatarColor(job.company), color: '#fff' }} aria-hidden="true">{companyInitials(job.company)}</div>
       <div className="job-card-flags">
         {job.featured && <span className="flag-featured">Featured</span>}
-        <button
+        {user && <button
           className={`bookmark-button${saved ? ' is-saved' : ''}`}
           onClick={onToggle}
           disabled={busy}
           aria-label={saved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
           aria-pressed={saved}
-        ><Bookmark size={19} fill={saved ? 'currentColor' : 'none'}/></button>
+        ><Bookmark size={19} fill={saved ? 'currentColor' : 'none'}/></button>}
       </div>
     </div>
 

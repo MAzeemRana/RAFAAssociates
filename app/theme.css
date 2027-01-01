@@ -1,0 +1,52 @@
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --heading: #edf6e8;
+  --ink: #e9efe5;
+  --ink-2: #c6d8ca;
+  --muted: #a7bdaf;
+  --line: #3b5749;
+  --line-soft: #294337;
+  --paper: #101d18;
+  --white: #192e25;
+  --dark-surface: #132d25;
+  --hint-ink: #deefdf;
+  --accent: #bbdf98;
+  --accent-dark: #d5f36a;
+  --accent-soft: #294437;
+  --on-accent: #132d25;
+  --danger: #ffb7ac;
+  --danger-soft: #462925;
+  --success: #b3e5aa;
+  --success-soft: #253e2b;
+  --warning: #f1d597;
+  --warning-soft: #403420;
+  --warning-line: #62543a;
+  --focus: #d5f36a;
+}
+
+.site-header .main-nav {
+  margin-inline-start: auto;
+}
+
+.theme-toggle {
+  font-size: 19px;
+  line-height: 1;
+}
+
+:root[data-theme='dark'] :is(.site-footer,.auth-art,.contact-info,.career-banner) {
+  background: var(--dark-surface);
+}
+
+@media (max-width: 820px) {
+  .site-header .header-inner {
+    gap: 10px;
+  }
+
+  .site-header .menu-toggle {
+    margin-inline-start: auto;
+  }
+
+  .site-header .main-nav {
+    margin-inline-start: 0;
+  }
+}

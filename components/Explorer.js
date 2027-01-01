@@ -141,7 +141,6 @@ function Board({ home, tracker }) {
     say(
       {
         saved: 'Saved to My jobs.',
-        'saved-local': 'Saved on this device.',
         removed: 'Removed from saved jobs.',
         error: 'Could not save. Try again.',
       }[status] || '',
@@ -210,11 +209,6 @@ function Board({ home, tracker }) {
                 </button>
               ))}
             </div>
-            {!member.user && member.ready && (
-              <p>
-                <Link href="/login">Sign in</Link> to sync your shortlist and track applications.
-              </p>
-            )}
           </>
         ) : (
           <>
@@ -311,7 +305,7 @@ function Board({ home, tracker }) {
                 <option value="deadline">Closing soon</option>
                 {member.user && <option value="match">Best match</option>}
               </select>
-              {member.user ? (
+              {member.user && (
                 <button
                   disabled={alertKey.length > 300}
                   onClick={async () => {
@@ -322,8 +316,6 @@ function Board({ home, tracker }) {
                   <Bell size={16} />
                   {subscribed ? 'Remove alert' : 'Save search'}
                 </button>
-              ) : (
-                <Link href="/login">Sign in for alerts</Link>
               )}
             </>
           )}
@@ -389,7 +381,7 @@ function Board({ home, tracker }) {
                       </small>
                     </span>
                   </button>
-                  {!j.closed && (
+                  {member.user && !j.closed && (
                     <button
                       className="career-bookmark"
                       disabled={saved.busy}
@@ -436,10 +428,12 @@ function Board({ home, tracker }) {
                         View & apply →
                       </Link>
                     )}
-                    <button disabled={saved.busy} onClick={() => toggle(job)}>
-                      <Bookmark size={17} />
-                      {saved.has(job.id) ? 'Saved' : 'Save'}
-                    </button>
+                    {member.user && (
+                      <button disabled={saved.busy} onClick={() => toggle(job)}>
+                        <Bookmark size={17} />
+                        {saved.has(job.id) ? 'Saved' : 'Save'}
+                      </button>
+                    )}
                     <button onClick={share}>
                       <Share2 size={17} /> Share
                     </button>

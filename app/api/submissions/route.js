@@ -1,8 +1,10 @@
+import { publicHiringEnabled } from '../../../lib/features';
 import { currentUser } from '../../../lib/session';
 import { query } from '../../../lib/neon-db';
 import { clientKey, rateLimit } from '../../../lib/rate-limit';
 
 export async function POST(request) {
+  if (!publicHiringEnabled) return new Response(null, { status: 404 });
   const user = await currentUser();
   if (!user) return Response.json({ error: 'Sign in first.' }, { status: 401 });
   if (!rateLimit(clientKey(request, 'submissions'), { limit: 5, windowMs: 300000 }).ok)
