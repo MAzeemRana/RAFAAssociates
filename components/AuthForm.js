@@ -104,10 +104,10 @@ export default function AuthForm({ mode = 'login' }) {
         <p className="eyebrow">{signup ? 'START YOUR NEXT CHAPTER' : 'WELCOME BACK'}</p>
         <h2>{signup ? 'Create your account' : adminLogin ? 'Sign in to the admin dashboard' : 'Good to see you again.'}</h2>
         <p className="auth-subtitle">{signup ? 'A few details and you’re on your way.' : 'Sign in to pick up where you left off.'}</p>
-        <div className="auth-tabs" role="group" aria-label="Account access">
+        {!adminLogin && <div className="auth-tabs" role="group" aria-label="Account access">
           <Link className={!signup ? 'selected' : ''} aria-current={!signup ? 'page' : undefined} href="/login">Log in</Link>
           <Link className={signup ? 'selected' : ''} aria-current={signup ? 'page' : undefined} href="/signup">Sign up</Link>
-        </div>
+        </div>}
         <form className="auth-form" onSubmit={submit} noValidate={false}>
           {signup && <label className="auth-field"><span>Full name</span><div><UserRound size={17} aria-hidden="true"/><input name="fullName" type="text" autoComplete="name" placeholder="Your name" minLength={2} maxLength={100} required/></div></label>}
           <label className="auth-field"><span>Email address</span><div><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required/></div></label>
@@ -120,7 +120,7 @@ export default function AuthForm({ mode = 'login' }) {
         <button className="button-secondary auth-google" type="button" onClick={signInWithGoogle} disabled={busy}>
           Continue with Google
         </button>
-        <p className="auth-switch">{signup ? 'Already have an account?' : 'New to RAFA Associates?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
+        {!adminLogin && <p className="auth-switch">{signup ? 'Already have an account?' : 'New to RAFA Associates?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>}
         <p className="auth-terms">Your account is securely managed by Neon Authentication.</p>
       </div>
     </section>

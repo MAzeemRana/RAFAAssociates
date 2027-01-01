@@ -6,4 +6,4 @@ compatibility_flags = ["nodejs_compat"]
 crons = ["*/5 * * * *"]
 [[kv_namespaces]]
 binding = "CLOCK"
-id = "REPLACE_WITH_KV_ID"
+id = "19c0e849906a4c309b8d1cf8a941ee4e"

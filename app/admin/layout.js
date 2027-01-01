@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import AdminSignOut from '../../components/admin/AdminSignOut';
 import { redirect } from 'next/navigation';
 import AdminShell from '../../components/admin/AdminShell';
 import { currentUser } from '../../lib/session';
@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }) {
             <p><code>{user.id}</code></p>
           </>
         )}
-        <Link className="button-secondary" href="/">Back to website</Link>
+        <AdminSignOut />
       </section>
     );
   }

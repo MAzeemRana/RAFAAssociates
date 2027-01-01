@@ -91,7 +91,11 @@ export default function JobDetailPage() {
         <p className="eyebrow">THE OPPORTUNITY</p>
         <h3>{salaryLabel(job, { compact: false })}<small>{job.salary_min ? ' / year' : ''}</small></h3>
         <p>Compensation may vary based on experience, location, and role scope.</p>
+        {job.apply_url ? (
+          <a className="button-dark apply-cta" href={job.apply_url}>Apply on provider site <Send size={16} aria-hidden="true"/></a>
+        ) : (
         <button className="button-dark apply-cta" onClick={() => { setFormOpen(true); requestAnimationFrame(() => document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>Apply for this job <Send size={16} aria-hidden="true"/></button>
+        )}
         {user && <button className={`save-large${saved ? ' is-saved' : ''}`} onClick={async () => { const result = await toggle(job.id); if (result !== 'error') window.dispatchEvent(new CustomEvent('saved-toast', { detail: result === 'removed' ? 'Removed from saved jobs' : 'Saved to your shortlist' })); }} aria-pressed={saved}>
           <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true"/>{saved ? 'Saved' : 'Save this job'}
         </button>}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import AdminSignOut from './AdminSignOut';
 import { LayoutDashboard, Briefcase, Tags, FileText, MessageSquare, PenLine, Users, ExternalLink, GraduationCap } from 'lucide-react';
 
 const NAV = [
@@ -30,7 +31,7 @@ export default function AdminShell({ children }) {
           </Link>;
         })}
       </nav>
-      <Link className="admin-exit" href="/"><ExternalLink size={15} aria-hidden="true"/> Back to site</Link>
+      <AdminSignOut />
     </aside>
     <div className="admin-main">{children}</div>
   </div>;

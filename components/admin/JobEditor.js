@@ -7,6 +7,7 @@ const BLANK = {
   id: '', title: '', company: '', category: '', location: '',
   workplace: 'Remote', employment_type: 'Full-time', salary_min: '', salary_max: '',
   currency: 'USD', description: '', requirements: '', tags: '', posted_at: new Date().toISOString().slice(0, 10),
+  apply_url: '',
   featured: false, is_demo: false,
 };
 
@@ -125,6 +126,10 @@ export default function JobEditor({ job, onClose, onSaved }) {
           <label>Currency<input value={form.currency} onChange={(e) => set('currency', e.target.value.toUpperCase())} maxLength={3}/></label>
           <label>Salary min<input type="number" value={form.salary_min} onChange={(e) => set('salary_min', e.target.value)} min="0"/></label>
           <label>Salary max<input type="number" value={form.salary_max} onChange={(e) => set('salary_max', e.target.value)} min="0"/></label>
+          <label className="wide">Official application URL
+            <input type="url" value={form.apply_url || ''} onChange={(e) => set('apply_url', e.target.value)} placeholder="https://employer.example/jobs/role" maxLength={2048}/>
+            <small>Applicants go directly to this link. Leave blank to use the website application form.</small>
+          </label>
           <label className="wide">Description<textarea rows="4" value={form.description} onChange={(e) => set('description', e.target.value)} required maxLength={4000}/></label>
           <label className="wide">Requirements (one per line)<textarea rows="4" value={form.requirements} onChange={(e) => set('requirements', e.target.value)} required/></label>
           <label className="wide">Tags (comma separated)<input value={form.tags} onChange={(e) => set('tags', e.target.value)} placeholder="React, TypeScript, Growth" required/></label>

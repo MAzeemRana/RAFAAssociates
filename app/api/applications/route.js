@@ -29,6 +29,8 @@ export async function POST(request) {
     const job = await getJob(jobId);
     if (!job) return NextResponse.json({ error: 'This job is no longer available.' }, { status: 404 });
 
+    if (job.apply_url) return NextResponse.json({ error: 'Apply directly using the official application link.' }, { status: 409 });
+
     const user = await currentUser();
     const applicationId = await submitApplication({
       jobId,

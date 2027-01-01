@@ -421,8 +421,6 @@ function Board({ home, tracker }) {
                     {job.apply_url ? (
                       <a
                         className="career-primary"
-                        target="_blank"
-                        rel="noopener noreferrer"
                         href={job.apply_url}
                       >
                         Apply on provider site <ArrowUpRight size={18} />

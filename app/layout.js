@@ -2,9 +2,8 @@ import './globals.css';
 import './explorer.css';
 import './theme.css';
 import { DM_Sans, Manrope } from 'next/font/google';
-import SiteHeader, { Brand } from '../components/SiteHeader';
+import PublicChrome from '../components/PublicChrome';
 import { AuthProvider } from '../components/AuthProvider';
-import SaveToast from '../components/SaveToast';
 
 const sans = DM_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-sans', weight: ['400', '500', '600', '700'] });
 const display = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-display', weight: ['500', '600', '700', '800'] });
@@ -20,10 +19,9 @@ export default function RootLayout({ children }) {
   </head><body>
     <a className="skip-link" href="#main">Skip to content</a>
     <AuthProvider>
-      <SiteHeader/>
+      <PublicChrome />
       <main id="main">{children}</main>
-      <footer className="site-footer"><div className="footer-inner"><div><Brand light/><p>Careers, in your DNA.<br/>Find your fit.</p></div><div className="footer-links"><div><strong>Explore</strong><a href="/jobs">Search jobs</a><a href="/career-path">Career paths</a><a href="/jobs?kind=scholarship">Scholarships</a><a href="/jobs?kind=other">Other opportunities</a><a href="/jobseekers">For jobseekers</a></div><div><strong>RAFA Associates</strong><a href="/about">About us</a><a href="/contact">Contact</a></div></div><div className="footer-bottom"><span>© 2026 RAFA Associates. All rights reserved.</span><span>Built for what’s next.</span></div></div></footer>
-      <SaveToast/>
+      <PublicChrome footer />
     </AuthProvider>
   </body></html>;
 }
