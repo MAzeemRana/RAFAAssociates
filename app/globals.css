@@ -1353,6 +1353,7 @@ body { background: #f6f5ec; color: #17251f; }
 .brand { gap: 10px; font-family: var(--sans); font-size: 1.05rem; font-weight: 800; letter-spacing: -.04em; color: #174b3d; }
 .brand-mark { width: 58px; height: 48px; }
 .brand-name { white-space: nowrap; }
+.auth-art .brand .brand-name { color: #f6f5ec; }
 .main-nav { gap: clamp(12px, 2vw, 27px); font-size: .88rem; }
 .main-nav > a:not(.nav-cta)::after { background: #174b3d; }
 .main-nav > a.active { color: #174b3d; }
