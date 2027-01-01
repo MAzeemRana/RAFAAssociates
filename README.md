@@ -46,11 +46,11 @@ npm run preview
 npm run deploy
 ```
 
-For Git-connected Workers Builds, deploy the production branch that contains these changes. Use `npm run deploy` as the deploy command. Check the live domain under Worker → Settings → Domains & Routes. Cloudflare's free address has the form `worker.account.workers.dev`; the account subdomain alone is not a Worker address. Use a shorter worker name or a custom domain you own if needed.
+For Git-connected Workers Builds, deploy the production branch using `npm run deploy` on the existing `rafaassociates` Worker. The production origin is [rafaassociates.getcareer.workers.dev](https://rafaassociates.getcareer.workers.dev). Check Worker → Settings → Domains & Routes before changing the Worker name or auth origin.
 
 ## Google sign-in
 
-1. In [Neon Console](https://console.neon.tech), open production branch → Auth. Add the live site origin (for example `https://careerdna.careerdna.workers.dev`) to **Trusted Domains**.
+1. In [Neon Console](https://console.neon.tech), open production branch → Auth. Add `https://rafaassociates.getcareer.workers.dev` to **Trusted Domains**.
 2. Enable Google under the Auth social providers. For production, create a Web application OAuth client in [Google Cloud](https://console.cloud.google.com/auth/clients). Add the exact **`NEON_AUTH_BASE_URL` + `/callback/google`** as Google's authorized redirect URI (no duplicate slash). Do not enter the database connection string or the site's callback path there.
 3. Set the Google Client ID and Secret in Neon's Google provider settings. Publish the OAuth consent screen for public access, or add test users while in Testing.
 4. Use **Continue with Google** on the deployed login page and check that the signed-in account can save a job. If the domain changes, add the new site origin in Neon before switching traffic.
@@ -68,7 +68,7 @@ DO UPDATE SET role = 'admin', updated_at = NOW();
 
 Do not promote unknown accounts. The role table is separate from Neon Auth's internal tables.
 
-After signing in, open `/admin` directly. The public navigation does not link to it. The server checks the role before rendering the admin layout; admin APIs continue to check the role separately.
+Sign in and open the [production admin dashboard](https://rafaassociates.getcareer.workers.dev/admin). Signed-in admins also see **Admin dashboard** in the account menu. The server checks the role before rendering the admin layout; admin APIs continue to check the role separately.
 
 **Remove demo admins:** First promote your own account and confirm that it can open `/admin` in a separate browser session. In Neon Auth → Users, match each demo email to its exact user ID. In Admin → Accounts, remove admin access for those IDs. Then delete only those confirmed demo identities in Neon Auth → Users. The app's Accounts screen manages roles, not login identities. Do not delete your own account or the last working admin.
 
