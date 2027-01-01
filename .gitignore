@@ -12,3 +12,4 @@ database/*.sqlite-wal
 AGENTS.md
 supabase/.temp/
 supabase/.branches/
+*.md
