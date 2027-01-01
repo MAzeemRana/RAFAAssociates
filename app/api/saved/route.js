@@ -11,7 +11,7 @@ export async function GET() {
     return NextResponse.json({ savedIds: await listSavedJobIds(user.id) });
   } catch (error) {
     console.error('Saved jobs lookup failed:', error);
-    return NextResponse.json({ savedIds: [] });
+    return NextResponse.json({ error: 'Could not load saved jobs.' }, {status:503});
   }
 }
 

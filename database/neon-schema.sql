@@ -80,3 +80,9 @@ CREATE INDEX IF NOT EXISTS contact_messages_created_at_idx
   ON public.contact_messages (created_at DESC);
 CREATE INDEX IF NOT EXISTS saved_jobs_user_id_idx
   ON public.saved_jobs (user_id);
+
+CREATE TABLE IF NOT EXISTS public.career_items (
+   user_id text NOT NULL, section text NOT NULL, item text NOT NULL,
+   value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(),
+   PRIMARY KEY(user_id, section, item)
+ );

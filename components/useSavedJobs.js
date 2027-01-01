@@ -36,25 +36,38 @@ export function useSavedJobs() {
         return;
       }
       fetch('/api/saved')
-        .then((r) => r.json())
-        .then((data) => {
+        .then((r) => {
+          if (!r.ok) throw Error();
+          return r.json();
+        })
+        .then(async (data) => {
           if (!active) return;
           const serverIds = data.savedIds || [];
-          // Carry anything saved before signing in over to the account.
           const pending = readLocal().filter((id) => !serverIds.includes(id));
           setIds([...serverIds, ...pending]);
-          if (pending.length) {
-            for (const id of pending) {
-              fetch('/api/saved', {
+          if (!pending.length) {
+            writeLocal([]);
+            return;
+          }
+          const unsynced = [];
+          for (const id of pending) {
+            if (!active) return;
+            try {
+              const response = await fetch('/api/saved', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ jobId: id }),
-              }).catch(() => {});
+              });
+              if (!response.ok) unsynced.push(id);
+            } catch {
+              unsynced.push(id);
             }
-            writeLocal([]);
           }
+          if (active) writeLocal(unsynced);
         })
-        .catch(() => { if (active) setIds(readLocal()); });
+        .catch(() => {
+          if (active) setIds(readLocal());
+        });
     };
     load();
     const update = () => load();
@@ -67,36 +80,39 @@ export function useSavedJobs() {
     };
   }, [user, ready]);
 
-  const toggle = useCallback(async (id) => {
-    if (busy) return null;
-    const isSaved = ids.includes(id);
-    const next = isSaved ? ids.filter((x) => x !== id) : [...ids, id];
-    setIds(next);
+  const toggle = useCallback(
+    async (id) => {
+      if (busy) return null;
+      const isSaved = ids.includes(id);
+      const next = isSaved ? ids.filter((x) => x !== id) : [...ids, id];
+      setIds(next);
 
-    if (!user) {
-      writeLocal(next);
-      window.dispatchEvent(new Event('saved-jobs-updated'));
-      return isSaved ? 'removed' : 'saved-local';
-    }
+      if (!user) {
+        writeLocal(next);
+        window.dispatchEvent(new Event('saved-jobs-updated'));
+        return isSaved ? 'removed' : 'saved-local';
+      }
 
-    setBusy(true);
-    try {
-      const response = await fetch('/api/saved', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobId: id, saved: !isSaved }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not update saved jobs.');
-      setIds(data.savedIds || next);
-      return isSaved ? 'removed' : 'saved';
-    } catch {
-      setIds(ids);
-      return 'error';
-    } finally {
-      setBusy(false);
-    }
-  }, [ids, user, busy]);
+      setBusy(true);
+      try {
+        const response = await fetch('/api/saved', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jobId: id, saved: !isSaved }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not update saved jobs.');
+        setIds(data.savedIds || next);
+        return isSaved ? 'removed' : 'saved';
+      } catch {
+        setIds(ids);
+        return 'error';
+      } finally {
+        setBusy(false);
+      }
+    },
+    [ids, user, busy],
+  );
 
   return { ids, has: (id) => ids.includes(id), toggle, busy };
 }

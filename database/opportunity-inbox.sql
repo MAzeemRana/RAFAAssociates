@@ -68,6 +68,9 @@ GRANT EXECUTE ON FUNCTION opportunity_ingest.submit_candidates(jsonb) TO career_
 
 COMMIT;
 ALTER TABLE opportunity_ingest.candidates
+ ADD COLUMN IF NOT EXISTS summary text,
+ ADD COLUMN IF NOT EXISTS eligibility text,
+ ADD COLUMN IF NOT EXISTS work_mode text,
  ADD COLUMN IF NOT EXISTS employer text,
  ADD COLUMN IF NOT EXISTS place text,
  ADD COLUMN IF NOT EXISTS profession text,

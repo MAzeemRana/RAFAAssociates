@@ -16,7 +16,7 @@ export async function GET(request) {
   const redirect = failure();
   if (session?.user?.id) {
     const role = await getAccountRole(session.user.id);
-    redirect.headers.set('Location', new URL(role === 'admin' ? '/admin' : '/jobs', url).href);
+    redirect.headers.set('Location', new URL(role === 'admin' ? '/admin' : '/', url).href);
   }
   redirect.headers.set('Cache-Control', 'no-store');
   for (const cookie of response.headers.getSetCookie()) redirect.headers.append('Set-Cookie', cookie);

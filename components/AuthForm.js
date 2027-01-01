@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { Brand } from './SiteHeader';
 import { createAuthClient } from '@neon/auth/next';
@@ -11,7 +11,7 @@ const authClient = createAuthClient();
 
 export default function AuthForm({ mode = 'login' }) {
   const signup = mode === 'signup';
-  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -64,10 +64,10 @@ export default function AuthForm({ mode = 'login' }) {
         return;
       }
       // Admins land in the panel; everyone else goes where they expect to land.
-      const destination = !signup && result.user?.role === 'admin' ? '/admin' : '/jobs';
+      const destination = !signup && result.user?.role === 'admin' ? '/admin' : '/';
       const admin = destination === '/admin';
       setNotice(signup ? 'Your account is ready. Taking you to the jobs…' : admin ? 'You’re signed in. Opening the admin panel…' : 'You’re signed in. Taking you to the jobs…');
-      window.setTimeout(() => { router.push(destination); router.refresh(); }, 650);
+      window.setTimeout(() => { window.location.assign(destination); }, 650);
     } catch (err) {
       setError(err.message || 'Unable to connect. Please try again.');
     } finally {

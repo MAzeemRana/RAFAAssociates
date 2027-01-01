@@ -11,9 +11,10 @@ export async function GET(request) {
       location: (searchParams.get('location') || '').trim(),
       category: (searchParams.get('category') || '').trim(),
       workplace: (searchParams.get('workplace') || '').trim(),
+      offset: searchParams.get('offset'),
       limit: searchParams.get('limit') || 100,
     });
-    return NextResponse.json({ jobs, total: jobs.length });
+    return NextResponse.json({ jobs, total: jobs.length, hasMore: jobs.length===200 });
   } catch (error) {
     console.error('Job search failed:', error);
     return NextResponse.json({ error: 'We couldn’t load jobs right now.' }, { status: 500 });

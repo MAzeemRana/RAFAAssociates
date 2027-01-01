@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const user = await currentUser();
     if (!user) return NextResponse.json({ user: null, savedIds: [] });
-    return NextResponse.json({ user, savedIds: await listSavedJobIds(user.id) });
+    return NextResponse.json({ user, savedIds: await listSavedJobIds(user.id).catch(()=>[]) });
   } catch (error) {
     console.error('Session lookup failed:', error);
     return NextResponse.json({ user: null, savedIds: [] });

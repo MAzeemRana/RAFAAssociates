@@ -12,6 +12,7 @@ const NAV = [
   ['Jobs', '/admin/jobs', Briefcase],
   ['Categories', '/admin/categories', Tags],
   ['Applications', '/admin/applications', FileText],
+  ['Member inbox', '/admin/community', MessageSquare],
   ['Messages', '/admin/messages', MessageSquare],
   ['Site content', '/admin/settings', PenLine],
   ['Accounts', '/admin/users', Users],
