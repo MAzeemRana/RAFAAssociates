@@ -24,6 +24,18 @@ test('rolling must be explicit', () => {
   const d = check(page.replace('31 January 2027', 'Open until filled'));
   assert.ok(d.rolling && !d.reason && !d.closes);
 });
+test('an active official application can have no published date without being called rolling', () => {
+  const source = 'https://job-boards.greenhouse.io/example/jobs/42';
+  const text = page.replace('Deadline: 31 January 2027\n', '')
+    .replace('https://jobs.lever.co/example/42', source);
+  assert.match(check(text, source).reason, /deadline/);
+  const verified = prepare(source, text, Date.parse('2027-01-02'), { openWithoutDeadline: true });
+  assert.equal(verified.reason, undefined);
+  assert.equal(verified.evidence.open_without_deadline, true);
+  assert.equal(verified.rolling, false);
+  assert.ok(prepare(source, text + '\nDeadline: check later', Date.parse('2027-01-02'),
+    { openWithoutDeadline: true }).reason);
+});
 test('recognizes an explicit closing date in a sentence, not a date with an unparsed cutoff', () => {
   assert.equal(check(page.replace('Deadline:', 'Applications close on')).closes, '2027-01-31');
   assert.ok(check(page.replace('31 January 2027', '31 January 2027 at 9 AM')).reason);

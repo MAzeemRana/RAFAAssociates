@@ -40,7 +40,7 @@ function dateOnly(value) {
     ? iso
     : null;
 }
-export function prepare(url, raw, now = Date.now()) {
+export function prepare(url, raw, now = Date.now(), provider) {
   const source = safe(url);
   if (!source || (source.pathname === '/' && !source.search))
     return { reason: 'Not a direct provider listing' };
@@ -114,6 +114,8 @@ export function prepare(url, raw, now = Date.now()) {
       text,
     );
   const closes = dates.length === 1 ? dateOnly(dates[0]) : null;
+  const openWithoutDeadline = provider?.openWithoutDeadline === true && !rolling && dates.length === 0
+    && !/\b(?:deadline|closing date|apply by|apply before|applications close|applications must be submitted)\b/i.test(text);
   const links = [
     ...text.matchAll(
       /\[(?:apply(?: now| online| here| for this (?:job|position))?|submit application|application form)\]\(([^)\s]+)\)/gi,
@@ -146,12 +148,14 @@ export function prepare(url, raw, now = Date.now()) {
     apply_url,
     closes,
     rolling,
+    open_without_deadline: openWithoutDeadline,
     work_mode: /^(Remote|Hybrid|On-site)$/.test(work_mode) ? work_mode : null,
     evidence: {
-      deadline:
+      deadline: openWithoutDeadline ? 'Open on Greenhouse; no deadline published' :
         dates.join('; ').slice(0, 240) || text.match(/.{0,35}(?:until filled|rolling).{0,45}/i)?.[0],
       application: links[0]?.[0].slice(0, 2200),
       checked: new Date(now).toISOString(),
+      open_without_deadline: openWithoutDeadline,
     },
   };
   const missing = Object.entries({ title, employer, place, profession })
@@ -162,7 +166,7 @@ export function prepare(url, raw, now = Date.now()) {
   if (!apply_url || targets.size > 1 || links.some((m) => !safe(m[1], source)))
     missing.push('official Apply link');
   if (
-    (!closes && !rolling) ||
+        (!closes && !rolling && !openWithoutDeadline) ||
     (rolling && dates.some((s) => !/^open until filled$|^rolling deadline$/i.test(s)))
   )
     missing.push('clear deadline');
@@ -217,7 +221,11 @@ export async function enrich(env) {
       if (!draft.reason || draft.reason === 'Closed or expired') return draft;
       const schema = await loadSchema(r.url);
       if (!schema) return draft;
-      const merged = prepare(r.url, schema + '\n' + (raw ?? ''));
+      const verifiedAt = Date.now();
+      const structured = prepare(r.url, schema.text, verifiedAt, schema);
+      const merged = structured.reason && raw
+        ? prepare(r.url, schema.text + '\n' + raw, verifiedAt, schema)
+        : structured;
       if (merged.evidence) merged.evidence.structured = true;
       return merged;
     }),

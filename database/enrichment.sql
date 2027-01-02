@@ -67,7 +67,9 @@ RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
  AND d->>'apply_url' ~ '^https://[a-zA-Z0-9.-]+[.][a-zA-Z]+/'
  AND jsonb_typeof(d->'evidence')='object' AND d->'evidence'->>'checked' IS NOT NULL
  AND ((d->>'closes')::date >= (now() AT TIME ZONE 'Asia/Karachi')::date
- OR (d->>'closes' IS NULL AND d->>'rolling'='true'))
+ OR (d->>'closes' IS NULL AND (d->>'rolling'='true'
+ OR (d->'evidence'->>'open_without_deadline'='true'
+ AND d->>'apply_url' ~ '^https://(job-)?boards([.]eu)?[.]greenhouse[.]io/[^/]+/jobs/[0-9]+'))))
  THEN NULL ELSE 'Incomplete or expired evidence' END AS problem
  ), changed AS (
  UPDATE opportunity_ingest.candidates SET
@@ -78,7 +80,9 @@ RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
  title=coalesce(d->>'title',title),employer=d->>'employer',place=d->>'place',
  profession=d->>'profession',summary=d->>'summary',eligibility=d->>'eligibility',
  apply_url=d->>'apply_url',work_mode=d->>'work_mode',deadline=(d->>'closes')::date,
- rolling_until=CASE WHEN d->>'rolling'='true' THEN now()+interval '14 days' END
+ rolling_until=CASE WHEN checked.problem IS NULL AND d->'evidence'->>'open_without_deadline'='true'
+ THEN now()+interval '3 days'
+ WHEN d->>'rolling'='true' THEN now()+interval '14 days' END
  FROM checked WHERE id=candidate AND xmin::text=version AND review_status='pending'
  AND enrichment='processing' AND lease_until>now() AND search_query <> 'Admin-managed listing'
  AND search_query NOT LIKE 'Member submission:%'

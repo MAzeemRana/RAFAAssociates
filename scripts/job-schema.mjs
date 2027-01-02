@@ -5,8 +5,10 @@ function plain(value) {
   return typeof value === 'string'
     ? value
         .replace(/<[^>]+>/g, ' ')
-        .replace(/&nbsp;/gi, ' ')
         .replace(/&amp;/gi, '&')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&#(?:39|x27);|&apos;/gi, "'")
+        .replace(/&quot;|&#34;/gi, '"')
         .replace(/\s+/g, ' ')
         .trim()
     : '';
@@ -17,7 +19,7 @@ export function greenhouseFields(job, source) {
     .replace(/<\/(?:p|li|div|h[1-6])\s*>|<br\s*\/?>/gi, '\n')
     .split('\n').map(plain).filter(Boolean);
   const requirements = lines.findIndex((line) =>
-    /^(?:(?:minimum|required) )?(?:qualifications|requirements|what you bring):?$/i.test(line),
+    /^(?:(?:minimum|required|basic) )?(?:qualifications|requirements|what you bring|what you(?:['’]ll| will) need|what we(?:['’]re| are) looking for|who you are|about you):?$/i.test(line),
   );
   const metadata = Array.isArray(job.metadata) ? job.metadata : [];
   const field = metadata.find((item) => /^(department|job family|function|category)$/i.test(item?.name));
@@ -25,7 +27,7 @@ export function greenhouseFields(job, source) {
     'Job title': plain(job.title),
     Employer: plain(job.company_name),
     Location: plain(job.location?.name),
-    Profession: plain(field?.value),
+    Profession: plain(field?.value) || plain(job.title),
     Description: lines.join(' ').slice(0, 1600),
     Eligibility: requirements >= 0 ? lines[requirements + 1] : null,
     Deadline: /^\d{4}-\d{2}-\d{2}$/.test(job.application_deadline ?? '') ? job.application_deadline : null,
@@ -87,17 +89,24 @@ export async function loadSchema(url) {
   )
     return '';
   try {
-    const greenhouse = /^(?:job-)?boards\.greenhouse\.io$/.test(u.hostname)
+    const greenhouse = /^(?:job-)?boards(?:\.eu)?\.greenhouse\.io$/.test(u.hostname)
       && u.pathname.match(/^\/([a-z0-9_-]+)\/jobs\/(\d+)\/?$/i);
     if (greenhouse) {
       const [, board, id] = greenhouse;
-      const response = await fetch('https://boards-api.greenhouse.io/v1/boards/' + board + '/jobs/' + id, {
+      const response = await fetch('https://boards-api.greenhouse.io/v1/boards/' + board + '/jobs/' + id + '?questions=true', {
         redirect: 'error',
         signal: AbortSignal.timeout(4000),
       });
       if (response.ok) {
         const job = await response.json();
-        if (String(job.id) === id && job.title && job.content) return greenhouseFields(job, u.href);
+        if (String(job.id) === id && job.title && job.content) {
+          return {
+            text: greenhouseFields(job, u.href),
+            openWithoutDeadline: Object.hasOwn(job, 'application_deadline')
+              && job.application_deadline === null
+              && Array.isArray(job.questions) && job.questions.length > 0,
+          };
+        }
       }
     }
     const response = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(4000) });
@@ -108,7 +117,8 @@ export async function loadSchema(url) {
       html += decoder.decode(chunk, { stream: true });
       if (html.length > 450000) break;
     }
-    return jobSchema(html);
+    const text = jobSchema(html);
+    return text ? { text } : null;
   } catch {
     return '';
   }

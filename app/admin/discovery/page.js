@@ -157,7 +157,9 @@ export default function Discovery() {
           )}
           <p>
             {x.closes ||
-              (x.rolling_until ? 'Rolling · recheck within 14 days' : 'Deadline not confirmed')}{' '}
+              (x.evidence?.open_without_deadline
+                ? 'Open when checked · no deadline published'
+                : x.rolling_until ? 'Rolling · recheck within 14 days' : 'Deadline not confirmed')}{' '}
             {x.work_mode}
           </p>
           {x.reason && <p>{x.reason}</p>}
