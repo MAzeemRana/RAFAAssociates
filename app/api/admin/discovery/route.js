@@ -58,8 +58,7 @@ export async function POST(req) {
       WHERE id=${b.id} AND xmin::text=${b.version} AND review_status='pending'
       AND enrichment='ready' AND search_query <> 'Admin-managed listing'
       AND reason IS NULL AND evidence IS NOT NULL AND apply_url ~ '^https://[a-zA-Z0-9.-]+[.][a-zA-Z]+/'
-      AND least(length(trim(title)),length(trim(employer)),length(trim(place)),length(trim(profession)))>0
-      AND num_nonnulls(title,employer,place,profession)=4 AND length(trim(summary))>=45 AND length(trim(eligibility))>=12
+      AND nullif(trim(title),'') IS NOT NULL AND nullif(trim(employer),'') IS NOT NULL
       AND (deadline >= (now() AT TIME ZONE 'Asia/Karachi')::date OR (deadline IS NULL AND rolling_until>now())) RETURNING id`;
     } else return fail('Confirm the official application page before approval.');
     return rows.length

@@ -158,11 +158,9 @@ export function prepare(url, raw, now = Date.now(), provider) {
       open_without_deadline: openWithoutDeadline,
     },
   };
-  const missing = Object.entries({ title, employer, place, profession })
+  const missing = Object.entries({ title, employer })
     .filter(([, v]) => !v || v.length > 240 || /^(n\/a|unknown|not specified|tba|tbd)$/i.test(v))
     .map(([k]) => k);
-  if (!summary || summary.length < 45) missing.push('description');
-  if (!eligibility || eligibility.length < 12) missing.push('eligibility');
   if (!apply_url || targets.size > 1 || links.some((m) => !safe(m[1], source)))
     missing.push('official Apply link');
   if (
@@ -218,7 +216,8 @@ export async function enrich(env) {
         results.find((x) => x?.url === r.url && typeof x.raw_content === 'string');
       const raw = result?.raw_content;
       const draft = prepare(r.url, raw);
-      if (!draft.reason || draft.reason === 'Closed or expired') return draft;
+      if (draft.reason === 'Closed or expired') return draft;
+      if (!draft.reason && draft.summary && draft.eligibility && draft.place && draft.profession) return draft;
       const schema = await loadSchema(r.url);
       if (!schema) return draft;
       const verifiedAt = Date.now();
@@ -226,6 +225,7 @@ export async function enrich(env) {
       const merged = structured.reason && raw
         ? prepare(r.url, schema.text + '\n' + raw, verifiedAt, schema)
         : structured;
+      if (!draft.reason && merged.reason) return draft;
       if (merged.evidence) merged.evidence.structured = true;
       return merged;
     }),

@@ -73,7 +73,7 @@ const post = (x) =>
   );
 assert.equal((await post((await inbox())[0])).status, 409);
 await db.exec(
-  "update opportunity_ingest.candidates set reason=null,enrichment='ready',evidence='{}',summary=repeat('description ',8),eligibility='A graduate degree',employer='University',profession='Math',place='Lahore',deadline=current_date+10,apply_url='https://example.edu/apply' where id in (1,2,3);update opportunity_ingest.candidates set deadline=current_date-2 where id=3",
+  "update opportunity_ingest.candidates set reason=null,enrichment='ready',evidence='{}',employer='University',deadline=current_date+10,apply_url='https://example.edu/apply' where id in (1,2,3);update opportunity_ingest.candidates set deadline=current_date-2 where id=3",
 );
 const ready = (await inbox()).filter((r) => r.bucket === 'ready');
 assert.equal(ready.length, 2);

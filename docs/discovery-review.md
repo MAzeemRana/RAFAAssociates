@@ -2,7 +2,7 @@
 
 Go to [Admin → Discovery](https://rafaassociates.getcareer.workers.dev/admin/discovery) with an admin account.
 
-1. **Ready to approve:** expand a listing. Read the description and eligibility, open the source and Apply link, and check the closing date. Confirm and select **Approve & publish**. Only this action publishes an imported preview.
+1. **Ready to approve:** a verified title, organization, official Apply link and current application window are required. Location, category, description and eligibility appear when verified, but do not block approval. Open the source and Apply link, confirm, then select **Approve & publish**. Only this action publishes an imported preview.
 2. **Needs research:** the reason explains why a listing was held. Retry if the source changed, or reject it. No need to fill anything in. For optional corrections, open **Manage listings → Edit as draft**; saving transfers it out of automation.
 3. **Checking:** the Worker processes these automatically. **Check listings now** prioritizes the existing queue, and the inbox refreshes while items are waiting.
 4. **Approved:** inspect or unpublish. Explicitly rolling listings expire after 14 days. For jobs confirmed open by the official Greenhouse application API with no published deadline, the review window is three days. These are not marked rolling. Listings with an unverified or unclear deadline stay out of Ready to approve.

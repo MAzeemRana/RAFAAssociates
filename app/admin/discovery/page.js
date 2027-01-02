@@ -149,7 +149,8 @@ export default function Discovery() {
             {x.kind} · {x.title}
           </summary>
           <p>{[x.employer, x.place, x.profession].filter(Boolean).join(' · ')}</p>
-          <p>{x.summary || x.snippet}</p>
+          {x.summary && <p>{x.summary}</p>}
+          {!x.summary && x.snippet && x.bucket !== 'ready' && <p>{x.snippet}</p>}
           {x.eligibility && (
             <p>
               <strong>Eligibility:</strong> {x.eligibility}

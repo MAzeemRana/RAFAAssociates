@@ -61,9 +61,9 @@ RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
  WITH checked AS (
  SELECT CASE WHEN d->>'reason' IS NOT NULL THEN d->>'reason'
  WHEN NOT EXISTS (
-   SELECT FROM unnest(ARRAY['title','employer','place','profession','summary','eligibility','apply_url']) key
+   SELECT FROM unnest(ARRAY['title','employer','apply_url']) key
    WHERE nullif(trim(d->>key),'') IS NULL
- ) AND length(trim(d->>'summary'))>=45 AND length(trim(d->>'eligibility'))>=12
+ )
  AND d->>'apply_url' ~ '^https://[a-zA-Z0-9.-]+[.][a-zA-Z]+/'
  AND jsonb_typeof(d->'evidence')='object' AND d->'evidence'->>'checked' IS NOT NULL
  AND ((d->>'closes')::date >= (now() AT TIME ZONE 'Asia/Karachi')::date

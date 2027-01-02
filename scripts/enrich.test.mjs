@@ -44,13 +44,21 @@ test('reject weak, ambiguous, expired and blocked sources', () => {
   for (const d of [
     check(null),
     check(page, 'https://pk.indeed.com/jobs/42'),
-    check(page.replace('Eligibility', 'Other')),
+    check(page.replace('University:', 'Other:')),
     check(page.replace('jobs.lever.co', 'unknown.com')),
     ...['01/02/2027', '2026-12-31', '31 February 2027', '2027-01-01', ''].map((x) =>
       check(page.replace('31 January 2027', x)),
     ),
   ])
     assert.ok(d.reason);
+});
+test('a listing with only verified essentials is ready', () => {
+  const result = check(page.split('\n').filter(line =>
+    !/^(Location|Field|Description|Eligibility):/.test(line)
+  ).join('\n'));
+  assert.equal(result.reason, undefined);
+  assert.equal(result.summary, undefined);
+  assert.equal(result.eligibility, undefined);
 });
 import { greenhouseFields, jobSchema } from './job-schema.mjs';
 test('prepares a verified provider posting without making up a deadline', () => {
