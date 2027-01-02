@@ -9,20 +9,20 @@ import { createAuthClient } from '@neon/auth/next';
 
 const authClient = createAuthClient();
 
-export default function AuthForm({ mode = 'login' }) {
+export default function AuthForm({ mode = 'login', adminLogin = false }) {
   const signup = mode === 'signup';
 
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [adminLogin, setAdminLogin] = useState(false);
+
 
   // The auth callback redirects here with a reason when confirmation fails.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const reason = params.get('error');
-    setAdminLogin(params.get('destination') === 'admin');
+
     if (reason === 'confirmation_failed') setError('That confirmation link has expired. Try signing up again or request a reset.');
     else if (reason === 'missing_code') setError('That link was incomplete. Open the newest one from your inbox.');
     else if (reason === 'google_sign_in') setError('Google sign-in could not be completed. Please try again.');

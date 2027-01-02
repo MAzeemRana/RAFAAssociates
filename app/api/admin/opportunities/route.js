@@ -22,9 +22,9 @@ export async function GET() {
 
   try {
     const rows = await query(
-      `SELECT id::text, kind, title, employer, place, profession, summary, eligibility,
+      `SELECT id::text, xmin::text AS version, kind, title, employer, place, profession, summary, eligibility,
       work_mode, apply_url, source_url, deadline::text AS closes, review_status,
-      CASE WHEN review_status = 'approved' AND deadline < ${today} THEN 'expired'
+      CASE WHEN review_status = 'approved' AND (deadline < ${today} OR rolling_until <= now()) THEN 'expired'
            WHEN review_status = 'pending' AND search_query = $1 THEN 'draft'
            WHEN review_status = 'pending' THEN 'pending'
            ELSE review_status END AS listing_status
@@ -133,12 +133,12 @@ export async function POST(request) {
     const rows = id
       ? await query(
           `UPDATE opportunity_ingest.candidates
-        SET kind=$1, title=$2, employer=$3, place=$4, profession=$5, summary=$6, eligibility=$7,
+        SET rolling_until=NULL, kind=$1, title=$2, employer=$3, place=$4, profession=$5, summary=$6, eligibility=$7,
           apply_url=$8, work_mode=$9, deadline=$10::date, review_status=$11,
           search_query=CASE WHEN $11='pending' THEN $12 ELSE search_query END,
           published=CASE WHEN $11='approved' AND review_status<>'approved' THEN now() ELSE published END
-        WHERE id::text=$13 AND ${publishable} RETURNING id::text`,
-          [...values, id],
+        WHERE id::text=$13 AND xmin::text=$14 AND (review_status='approved' OR search_query=$12 OR $11='pending') AND ${publishable} RETURNING id::text`,
+          [...values, id,body.version || ''],
         )
       : await query(
           `INSERT INTO opportunity_ingest.candidates

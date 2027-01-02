@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { companyInitials, salaryLabel, relativeDate } from './data';
 import { useSavedJobs } from './useSavedJobs';
-import { kinds, useMember, useListings, listingURL, matches, readJSON } from './useCareer';
+import { kinds, useMember, useListings, listingURL, matches } from './useCareer';
 
 const stages = ['Saved', 'Applied', 'Interviews', 'Archived', 'Hidden'];
 const options = (values) =>
@@ -63,7 +63,7 @@ function SearchBar({ filters, update, jobs }) {
     </form>
   );
 }
-function Board({ home, tracker }) {
+function Board({ home, tracker, settings = {} }) {
   const params = useSearchParams(),
     router = useRouter();
   const f = Object.fromEntries(params);
@@ -72,14 +72,7 @@ function Board({ home, tracker }) {
   const { jobs, loading, partial } = useListings();
   const [notice, say] = useState('');
   const [limit, more] = useState(15);
-  const [settings, setSettings] = useState({});
   const detail = useRef(null);
-  useEffect(() => {
-    if (home)
-      readJSON('/api/settings')
-        .then((r) => setSettings(r.settings || {}))
-        .catch(() => {});
-  }, [home]);
   const pref = member.get('preferences') || {};
   const tab = stages.includes(f.tab) ? f.tab : 'Saved';
   function stage(j) {
@@ -168,7 +161,7 @@ function Board({ home, tracker }) {
   );
   return (
     <div className="career">
-      {home && !member.user && (
+      {home && (
         <section className="career-hero">
           <div className="career-wrap">
             <div className="career-intro">
@@ -220,12 +213,10 @@ function Board({ home, tracker }) {
                 <Link href="/account?view=resume">My resume →</Link>
               </div>
             )}
-            {(!home || member.user) && (
+            {!home && (
               <>
                 <h1>
-                  {home
-                    ? 'Welcome back, ' + (member.user.fullName?.split(' ')[0] || 'there')
-                    : f.kind === 'scholarship'
+                  {f.kind === 'scholarship'
                       ? 'Scholarships'
                       : f.kind === 'other'
                         ? 'Other opportunities'
@@ -339,7 +330,7 @@ function Board({ home, tracker }) {
           </p>
         )}
         {loading || !member.ready ? (
-          <p>Loading opportunities…</p>
+          <div className="listing-placeholder" role="status">Loading opportunities…</div>
         ) : !job ? (
           <div className="career-empty">
             <Search />
@@ -378,7 +369,7 @@ function Board({ home, tracker }) {
                         {[
                           j.employment_type || kinds[j.kind],
                           j.salary_max && salaryLabel(j),
-                          j.closes ? 'Until ' + j.closes : relativeDate(j.posted_at),
+                          j.rolling ? 'Rolling' : j.closes ? 'Until ' + j.closes : relativeDate(j.posted_at),
                         ]
                           .filter(Boolean)
                           .join(' · ')}
@@ -443,7 +434,7 @@ function Board({ home, tracker }) {
                   {job.apply_url && (
                     <p>
                       Opens {new URL(job.apply_url).hostname}
-                      {job.closes ? ' · Apply by ' + job.closes : ' · No fixed deadline listed'}
+                      {job.rolling ? ' · Rolling applications' : job.closes ? ' · Apply by ' + job.closes : ' · No fixed deadline listed'}
                     </p>
                   )}
                   <div className="career-meta">
@@ -554,7 +545,7 @@ function Board({ home, tracker }) {
 }
 export default function Explorer(props) {
   return (
-    <Suspense fallback={<p className="career-wrap">Loading…</p>}>
+    <Suspense fallback={<p className="career-wrap career-body">Loading…</p>}>
       <Board {...props} />
     </Suspense>
   );

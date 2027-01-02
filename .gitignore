@@ -13,3 +13,4 @@ AGENTS.md
 supabase/.temp/
 supabase/.branches/
 *.md
+!docs/discovery-review.md

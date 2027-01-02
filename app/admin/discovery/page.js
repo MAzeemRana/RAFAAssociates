@@ -5,7 +5,7 @@ export default function Discovery() {
   const [rows, setRows] = useState([]),
     [config, set] = useState(null),
     [msg, note] = useState('Loading…'),
-    [tab, select] = useState('pending'),
+    [tab, select] = useState('ready'),
     [busy, lock] = useState(false);
   async function load() {
     try {
@@ -30,14 +30,7 @@ export default function Discovery() {
       });
       const data = await r.json();
       if (!r.ok) return note(data.error);
-      if (body.id)
-        setRows((old) =>
-          old.map((x) =>
-            x.id === body.id
-              ? { ...x, ...body, review_status: body.action === 'approve' ? 'approved' : 'rejected' }
-              : x,
-          ),
-        );
+      await load();
       note(body.action === 'run' ? 'Queued. Refresh in a minute to see results.' : 'Saved.');
     } catch {
       note('Request failed. Refresh and try again.');
@@ -46,11 +39,11 @@ export default function Discovery() {
     }
   }
   const [limit, more] = useState(50);
-  const list = rows.filter((x) => x.review_status === tab);
+  const list = rows.filter((x) => x.bucket === tab);
   return (
     <section className="discovery">
       <h1>Discovery inbox</h1>
-      {config ? (
+      {msg === 'Loading…' ? null : config ? (
         <div className="sheet">
           <label>
             <input
@@ -95,77 +88,105 @@ export default function Discovery() {
             Run now
           </button>
           <p>Last result: {config.last || 'No runs yet'}</p>
+          <p>Last extraction: {config.extraction || 'Waiting for first batch'}</p>
         </div>
       ) : (
         <p>Scheduler not connected.</p>
       )}
-      <button onClick={() => select('pending')}>Pending</button>
-      <button onClick={() => select('approved')}>Approved</button>
-      <button onClick={load}>Refresh</button>
+      {Object.entries({
+        ready: 'Ready to approve',
+        needs_research: 'Needs research',
+        queued: 'In queue',
+        approved: 'Approved',
+      }).map(([key, label]) => (
+        <button
+          key={key}
+          aria-pressed={tab === key}
+          onClick={() => {
+            select(key);
+            more(50);
+          }}
+        >
+          {label} · {rows.filter((x) => x.bucket === key).length}
+        </button>
+      ))}
+      <button disabled={busy} onClick={load}>
+        Refresh
+      </button>
       <p role="status">
-        {msg} · {list.length} {tab}
+        {msg} {list.length} listings
       </p>
+      {!msg && !list.length && tab === 'ready' && (
+        <p>Nothing ready yet. Incomplete listings stay in Needs research until verified.</p>
+      )}
       {list.slice(0, limit).map((x) => (
-        <details className="sheet" key={x.id}>
+        <details className="sheet" key={x.id + ':' + x.version}>
           <summary>
             {x.search_query?.startsWith('Member submission:') ? 'Member · ' : ''}
             {x.kind} · {x.title}
           </summary>
-          <p>{x.snippet}</p>
+          <p>{[x.employer, x.place, x.profession].filter(Boolean).join(' · ')}</p>
+          <p>{x.summary || x.snippet}</p>
+          {x.eligibility && (
+            <p>
+              <strong>Eligibility:</strong> {x.eligibility}
+            </p>
+          )}
+          <p>
+            {x.closes ||
+              (x.rolling_until ? 'Rolling · recheck within 14 days' : 'Deadline not confirmed')}{' '}
+            {x.work_mode}
+          </p>
+          {x.reason && <p>{x.reason}</p>}
+          {tab === 'needs_research' && !x.reason && <p>Expired or already published destination.</p>}
           <a href={x.source_url} target="_blank" rel="noopener noreferrer">
-            Inspect source ↗ {new URL(x.source_url).hostname}
+            Inspect source ↗
           </a>
+          {x.apply_url && (
+            <p>
+              <a href={x.apply_url} target="_blank" rel="noopener noreferrer">
+                Apply ↗ {x.apply_url}
+              </a>
+            </p>
+          )}
+          {x.evidence && (
+            <details>
+              <summary>Source evidence</summary>
+              <p>{x.evidence.deadline}</p>
+              <p>{x.evidence.application}</p>
+              <small>Checked {x.evidence.checked}</small>
+            </details>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              send({
-                ...Object.fromEntries(new FormData(e.currentTarget)),
-                id: x.id,
-                action: 'approve',
-              });
+              if (tab === 'ready')
+                send({ action: 'approve', id: x.id, version: x.version, checked: true });
             }}
           >
-            {Object.entries({
-              title: 'Title',
-              employer: 'Organization',
-              place: 'Location',
-              profession: 'Profession / field',
-              apply_url: 'Official application URL',
-              closes: 'Deadline or review-by date',
-            }).map(([k, label]) => (
-              <label key={k}>
-                {label}
-                <input
-                  required
-                  name={k}
-                  type={k === 'closes' ? 'date' : k === 'apply_url' ? 'url' : 'text'}
-                  defaultValue={x[k] || (k === 'apply_url' ? x.source_url : '')}
-                />
-              </label>
-            ))}
-            <label>
-              Public description
-              <textarea name="summary" maxLength={5000} defaultValue={x.summary || ''} />
-            </label>
-            <label>
-              Eligibility
-              <textarea name="eligibility" maxLength={1000} defaultValue={x.eligibility || ''} />
-            </label>
-            <label>
-              Work mode
-              <select name="work_mode" defaultValue={x.work_mode || ''}>
-                <option value="">Not specified</option>
-                <option>Remote</option>
-                <option>Hybrid</option>
-                <option>On-site</option>
-              </select>
-            </label>
-            <label>
-              <input type="checkbox" name="checked" required /> I verified the official application page
-              and deadline.
-            </label>
-            <button disabled={busy}>Approve & publish</button>
-            <button type="button" disabled={busy} onClick={() => send({ id: x.id, action: 'reject' })}>
+            {tab === 'ready' && (
+              <>
+                <label>
+                  <input type="checkbox" required /> I verified the source, application link and
+                  deadline.
+                </label>
+                <button disabled={busy}>Approve & publish</button>
+              </>
+            )}
+            {tab === 'needs_research' && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => send({ action: 'retry', id: x.id, version: x.version })}
+              >
+                Retry extraction
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => send({ action: 'reject', id: x.id, version: x.version })}
+            >
               {tab === 'approved' ? 'Unpublish' : 'Reject'}
             </button>
           </form>

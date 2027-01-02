@@ -76,7 +76,7 @@ export default function ManageOpportunities() {
     const action = event.nativeEvent.submitter?.value || 'draft';
     const data = Object.fromEntries(new FormData(event.currentTarget));
     save(
-      { ...data, id: editor.id, action, checked: data.checked === 'on' },
+      { ...data, id: editor.id, version: editor.version, action, checked: data.checked === 'on' },
       action === 'publish' ? 'Listing published.' : 'Draft saved. It is not publicly visible.',
     );
   }
@@ -181,9 +181,9 @@ export default function ManageOpportunities() {
               <button value="draft">
                 {editor.listing_status === 'approved' ? 'Move to draft' : 'Save draft'}
               </button>
-              <button className="career-primary" value="publish">
+              {editor.listing_status!=='pending' && <button className="career-primary" value="publish">
                 {editor.listing_status === 'approved' ? 'Update live listing' : 'Publish listing'}
-              </button>
+              </button>}
               <button type="button" onClick={() => setEditor(null)}>
                 Cancel
               </button>
@@ -239,8 +239,9 @@ export default function ManageOpportunities() {
                   </small>
                 </div>
                 <div className="career-actions">
+                  {row.listing_status==='pending'? <Link href="/admin/discovery">Review in Discovery</Link> : null}
                   <button onClick={() => openEditor(row)} disabled={busy}>
-                    Edit
+                    {row.listing_status==='pending'?'Edit as draft':'Edit'}
                   </button>
                   {row.listing_status === 'approved' && (
                     <Link href={'/jobs?selected=ext%3A' + row.id}>View live</Link>

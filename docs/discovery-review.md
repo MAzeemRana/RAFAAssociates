@@ -1,0 +1,47 @@
+# Discovery review
+
+Go to [Admin → Discovery](https://rafaassociates.getcareer.workers.dev/admin/discovery) with an admin account.
+
+1. **Ready to approve:** expand a listing. Read the description and eligibility, open the source and Apply link, and check the closing date. Confirm and select **Approve & publish**. Only this action publishes an imported preview.
+2. **Needs research:** the reason explains why a listing was held. Retry if the source changed, or reject it. No need to fill anything in. For optional corrections, open **Manage listings → Edit as draft**; saving transfers it out of automation.
+3. **In queue:** waiting for budget or a retry. **Run now** shares the same caps. Refresh after the run.
+4. **Approved:** inspect or unpublish. Rolling listings disappear after 14 days unless reviewed again. Missing deadlines are not treated as rolling.
+
+## Deployment and checks
+
+- Existing production database: migration already applied. For a new environment, first provision the restricted roles and run [inbox SQL](../database/opportunity-inbox.sql), then [enrichment SQL](../database/enrichment.sql) as the database owner. The active importer role is career_discovery_worker; grant it the existing claim_day, reserve_search and submit_candidates functions as well. Never grant direct write access.
+- From repository root with Node 22.19+ and Chrome installed:
+
+```sh
+npm ci
+npm test
+npm run build
+npm run test:ui
+```
+
+Use the existing website build environment. Database tests use an isolated in-memory PostgreSQL instance. UI tests use local fixtures and check mobile/desktop pages, guest access, reduced motion, overflow, layout shifts and the external Apply destination.
+
+The site and discovery Worker deploy separately. After reviewing changes, use the existing website deployment and deploy the Worker with:
+
+```sh
+npx wrangler deploy --config discovery.toml
+```
+
+Keep the existing Cloudflare secrets. The Worker checks the schedule every five minutes (Pakistan time). Discovery reserves up to 600 monthly searches. Processing reserves at most four batches of five per Pakistan day, including retries and operator runs. Failed or blocked pages still use batch capacity. Discovery can outpace extraction; the oldest lead gets a slot alongside prioritized sources. No guarantee of a daily ready count.
+
+Pause only extraction while leaving discovery running, then resume:
+
+```sh
+npx wrangler kv key put pauseExtraction yes --binding CLOCK --remote --config discovery.toml
+npx wrangler kv key delete pauseExtraction --binding CLOCK --remote --config discovery.toml
+```
+
+Read-only monitoring in Neon:
+
+```sql
+SELECT enrichment, review_status, count(*)
+FROM opportunity_ingest.candidates
+WHERE search_query <> 'Admin-managed listing'
+GROUP BY 1, 2;
+SELECT * FROM opportunity_ingest.extract_usage ORDER BY day DESC LIMIT 7;
+```

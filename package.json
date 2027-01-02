@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.19.0" },
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "dev": "next dev",
+    "test": "node --test scripts/*.test.mjs",
+    "test:ui": "node scripts/ui-audit.cjs",
     "build": "next build",
     "start": "next start",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
@@ -21,7 +25,9 @@
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@opennextjs/cloudflare": "1.21.2",
+    "playwright": "^1.66.1",
     "wrangler": "^4.177.0"
   }
 }
