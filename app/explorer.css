@@ -101,7 +101,23 @@
   max-width: 42ch;
   line-height: 1.5;
   font-size: 18px;
-  margin: 0 0 36px;
+  margin: 0 0 16px;
+}
+.career .career-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 14px;
+  color: #d5f36a;
+}
+.career-browse svg {
+  transition: transform var(--fast) var(--ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .career-browse:hover svg {
+    transform: translateY(3px);
+  }
 }
 .career-hero img {
   position: absolute;
@@ -280,7 +296,7 @@
 .career-detail {
   position: sticky;
   top: 20px;
-  max-height: calc(100dvh - 40px);
+  max-height: calc(100svh - 40px);
   overflow: auto;
   scroll-margin-top: 16px;
 }
@@ -382,6 +398,7 @@
   .career-detail {
     position: static;
     max-height: none;
+    overflow: visible;
   }
   .career .career-back {
     display: flex;

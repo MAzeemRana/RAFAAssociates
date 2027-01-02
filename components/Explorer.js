@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useState, useRef } from 'react';
+import { Suspense, useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -9,6 +9,7 @@ import {
   Share2,
   ArrowUpRight,
   ArrowLeft,
+  ArrowDown,
   Bell,
   EyeOff,
   SlidersHorizontal,
@@ -73,6 +74,8 @@ function Board({ home, tracker, settings = {} }) {
   const [notice, say] = useState('');
   const [limit, more] = useState(15);
   const detail = useRef(null);
+  const grid = useRef(null);
+  const scrollAfterSelection = useRef(null);
   const pref = member.get('preferences') || {};
   const tab = stages.includes(f.tab) ? f.tab : 'Saved';
   function stage(j) {
@@ -113,6 +116,11 @@ function Board({ home, tracker, settings = {} }) {
     results.sort((a, b) => (a.closes || '9999').localeCompare(b.closes || '9999'));
   const selected = results.find((j) => j.id === f.selected);
   const job = selected || results[0];
+  useEffect(() => {
+    if (!scrollAfterSelection.current || scrollAfterSelection.current.id !== f.selected) return;
+    scrollAfterSelection.current = null;
+    grid.current?.scrollIntoView({ block: 'start' });
+  }, [f.selected]);
   function update(change, search = false) {
     const next = new URLSearchParams(params);
     next.delete('selected');
@@ -149,12 +157,13 @@ function Board({ home, tracker, settings = {} }) {
     }
   }
   function select(j) {
+    if (j.id === f.selected) return;
     const next = new URLSearchParams(params);
     next.set('selected', j.id);
-    router.push((tracker ? '/saved' : home ? '/' : '/jobs') + '?' + next, { scroll: false });
     if (matchMedia('(max-width: 780px)').matches)
-      document.querySelector('.career-grid')?.scrollIntoView({ block: 'start' });
+      scrollAfterSelection.current = { id: j.id };
     else detail.current?.scrollTo(0, 0);
+    router.push((tracker ? '/saved' : home ? '/' : '/jobs') + '?' + next, { scroll: false });
   }
   const search = (
     <SearchBar key={JSON.stringify([f.q, f.location])} jobs={jobs} filters={f} update={update} />
@@ -185,13 +194,16 @@ function Board({ home, tracker, settings = {} }) {
                   ? settings.hero_copy
                   : 'Find jobs, internships and scholarships across Pakistan and beyond.'}
               </p>
+              <a className="career-browse" href="#opportunity-feed">
+                Browse opportunities <ArrowDown size={16} aria-hidden="true" />
+              </a>
             </div>
             <img src="/professions.webp" alt="" width="1050" height="700" fetchPriority="high" />
             {search}
           </div>
         </section>
       )}
-      <div className="career-wrap career-body">
+      <div className="career-wrap career-body" id={home ? 'opportunity-feed' : undefined}>
         {tracker ? (
           <>
             <h1>My jobs</h1>
@@ -351,7 +363,7 @@ function Board({ home, tracker, settings = {} }) {
             </Link>
           </div>
         ) : (
-          <div className={'career-grid ' + (selected ? 'has-selection' : '')}>
+          <div ref={grid} className={'career-grid ' + (selected ? 'has-selection' : '')}>
             <div className="career-list">
               {results.slice(0, Math.max(limit, results.indexOf(job) + 1)).map((j) => (
                 <article key={j.id} className={j.id === job.id ? 'chosen' : ''}>
@@ -395,8 +407,8 @@ function Board({ home, tracker, settings = {} }) {
               <button
                 className="career-back"
                 onClick={() => {
+                  scrollAfterSelection.current = { id: undefined };
                   update({});
-                  document.querySelector('.career-grid')?.scrollIntoView();
                 }}
               >
                 <ArrowLeft size={18} /> Results

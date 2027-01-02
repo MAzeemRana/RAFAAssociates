@@ -85,13 +85,23 @@ const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'star
         ],
       }),
     );
+    await p.goto('/');
+    await p.getByRole('link', { name: 'Browse opportunities' }).click();
+    assert.equal(new URL(p.url()).hash, '#opportunity-feed');
+    assert.equal(await p.locator('html').evaluate((el) => getComputedStyle(el).scrollBehavior), 'auto');
+    await p.setViewportSize({ width: 375, height: 840 });
     await p.goto('/jobs?kind=scholarship');
+    await p.getByRole('button', { name: /Research fellowship/i }).click();
+    await p.waitForURL(/selected=ext%3A44/);
     await p
       .locator('.career-detail a[href="https://example.edu/apply"]')
       .first()
       .waitFor({ timeout: 4000 });
+    await p.getByRole('button', { name: 'Results', exact: true }).click();
+    await p.waitForURL((url) => !url.searchParams.has('selected'));
     await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.goto('/jobs');
+    assert.equal(await p.locator('h1').evaluate((el) => getComputedStyle(el).animationName), 'none');
     assert.equal(
       await p.locator('.career-search button').evaluate((b) => getComputedStyle(b).transitionDuration),
       '0s',

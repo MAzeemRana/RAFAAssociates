@@ -85,7 +85,7 @@
 /* -------------------------------------------------------------------- base */
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+html { scroll-padding-top: 96px; }
 
 body {
   margin: 0;

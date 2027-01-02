@@ -41,6 +41,17 @@ body {
 button:disabled {
   cursor: not-allowed;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .career-intro > h1,
+  .career-body h1,
+  .page-hero h1 {
+    animation: heading-arrival 200ms var(--ease);
+  }
+  @keyframes heading-arrival {
+    from { opacity: 0.82; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 :where(button, a, input, textarea, select):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
