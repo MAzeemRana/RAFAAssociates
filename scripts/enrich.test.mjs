@@ -24,6 +24,10 @@ test('rolling must be explicit', () => {
   const d = check(page.replace('31 January 2027', 'Open until filled'));
   assert.ok(d.rolling && !d.reason && !d.closes);
 });
+test('recognizes an explicit closing date in a sentence, not a date with an unparsed cutoff', () => {
+  assert.equal(check(page.replace('Deadline:', 'Applications close on')).closes, '2027-01-31');
+  assert.ok(check(page.replace('31 January 2027', '31 January 2027 at 9 AM')).reason);
+});
 test('reject weak, ambiguous, expired and blocked sources', () => {
   for (const d of [
     check(null),
@@ -36,7 +40,21 @@ test('reject weak, ambiguous, expired and blocked sources', () => {
   ])
     assert.ok(d.reason);
 });
-import { jobSchema } from './job-schema.mjs';
+import { greenhouseFields, jobSchema } from './job-schema.mjs';
+test('prepares a verified provider posting without making up a deadline', () => {
+  const source = 'https://job-boards.greenhouse.io/example/jobs/42';
+  const payload = {
+    title: 'Research fellow',
+    company_name: 'Example University',
+    location: { name: 'Lahore' },
+    metadata: [{ name: 'Department', value: 'Mathematics' }],
+    content: '&lt;p&gt;Coordinate postgraduate research and conduct workshops.&lt;/p&gt;&lt;h2&gt;Requirements&lt;/h2&gt;&lt;li&gt;Graduate degree in mathematics&lt;/li&gt;',
+    application_deadline: '2027-01-31',
+  };
+  assert.equal(check(greenhouseFields(payload, source), source).apply_url, source);
+  assert.equal(check(greenhouseFields(payload, source), source).reason, undefined);
+  assert.match(check(greenhouseFields({ ...payload, application_deadline: null }, source), source).reason, /deadline/);
+});
 test('provider structured fields supplement markdown without inventing dates', () => {
   const tag =
     '<script type="application/ld+json">' +

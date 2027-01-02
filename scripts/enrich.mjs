@@ -99,9 +99,14 @@ export function prepare(url, raw, now = Date.now()) {
   );
   const dates = [
     ...new Set(
-      values(
-        'deadline|application deadline|closing date|apply by|last date(?: to apply)?|applications close|valid through',
-      ),
+      [
+        ...values(
+          'deadline|application deadline|closing date|apply by|last date(?: to apply)?|applications close|valid through',
+        ),
+        ...text.matchAll(
+          /\b(?:applications? (?:close[sd]?|must be submitted)|apply) (?:on |by |before )?(\d{4}-\d\d-\d\d|\d{1,2} [A-Za-z]{3,9} \d{4}|[A-Za-z]{3,9} \d{1,2},? \d{4})(?=[.\n]|$)/gi,
+        ).map((match) => match[1]),
+      ].map((value) => dateOnly(value) ?? value),
     ),
   ];
   const rolling =
@@ -209,10 +214,10 @@ export async function enrich(env) {
         results.find((x) => x?.url === r.url && typeof x.raw_content === 'string');
       const raw = result?.raw_content;
       const draft = prepare(r.url, raw);
-      if (!raw || !draft.reason || draft.reason === 'Closed or expired') return draft;
+      if (!draft.reason || draft.reason === 'Closed or expired') return draft;
       const schema = await loadSchema(r.url);
       if (!schema) return draft;
-      const merged = prepare(r.url, schema + '\n' + raw);
+      const merged = prepare(r.url, schema + '\n' + (raw ?? ''));
       if (merged.evidence) merged.evidence.structured = true;
       return merged;
     }),
@@ -232,4 +237,5 @@ export async function enrich(env) {
       rows.length +
       ' checked',
   );
+  return rows.length;
 }

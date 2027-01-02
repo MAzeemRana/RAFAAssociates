@@ -6,6 +6,10 @@ async function collect(env, settings, manual) {
   let status;
   try {
     const sql = neon(env.DISCOVERY_DATABASE_URL);
+    if ((await sql`SELECT opportunity_ingest.has_extract_backlog() AS pending`)[0].pending) {
+      await env.CLOCK.put('last', 'Finishing the existing queue before searching for more.');
+      return;
+    }
     if (!manual && !(await sql`SELECT opportunity_ingest.claim_day() AS ok`)[0].ok) return;
     status = await run(env, settings.kinds);
   } catch {
@@ -13,22 +17,19 @@ async function collect(env, settings, manual) {
   }
   await env.CLOCK.put('last', new Date().toISOString() + ' • ' + status);
 }
+async function processQueue(env) {
+  if ((await env.CLOCK.get('pauseExtraction')) === 'yes') return;
+  for (let batch = 0; batch < 2; batch++) {
+    if (!(await enrich(env))) break;
+  }
+}
 export default {
   async scheduled(event, env) {
     const config = await env.CLOCK.get('config', 'json');
     const time = new Date(event.scheduledTime + 18000000).toISOString().slice(11, 16);
-    if (!config?.enabled) return;
-    if (time === config.time) await collect(env, config, false);
-    const paused = (await env.CLOCK.get('pauseExtraction')) === 'yes';
-    if (paused) return;
-    const request = await env.CLOCK.get('backfill');
-    const backfill = request === 'once' || request === 'refresh';
-    if (backfill) await env.CLOCK.delete('backfill');
-    if (request === 'refresh' && time !== config.time) await collect(env, config, true);
-    // Four bounded batches after discovery, plus hourly retries if budget remains.
-    const minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
-    const elapsed = minutes(time) - minutes(config.time);
-    if (backfill || (elapsed >= 0 && (elapsed < 20 || elapsed % 60 === 0))) await enrich(env);
+    if (!config) return;
+    if (config.enabled && time === config.time) await collect(env, config, false);
+    await processQueue(env);
   },
   async fetch(req, env, ctx) {
     if (!env.CONTROL_TOKEN || req.headers.get('Authorization') !== 'Bearer ' + env.CONTROL_TOKEN)
@@ -42,9 +43,7 @@ export default {
       const body = await req.json();
       if (body.action === 'run')
         ctx.waitUntil(
-          collect(env, config, true).then(async () => {
-            if ((await env.CLOCK.get('pauseExtraction')) !== 'yes') await enrich(env);
-          }),
+          collect(env, config, true).then(() => processQueue(env)),
         );
       else {
         if (

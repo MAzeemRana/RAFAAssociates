@@ -11,6 +11,30 @@ function plain(value) {
         .trim()
     : '';
 }
+export function greenhouseFields(job, source) {
+  const content = typeof job.content === 'string' ? job.content : '';
+  const lines = content.replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/<\/(?:p|li|div|h[1-6])\s*>|<br\s*\/?>/gi, '\n')
+    .split('\n').map(plain).filter(Boolean);
+  const requirements = lines.findIndex((line) =>
+    /^(?:(?:minimum|required) )?(?:qualifications|requirements|what you bring):?$/i.test(line),
+  );
+  const metadata = Array.isArray(job.metadata) ? job.metadata : [];
+  const field = metadata.find((item) => /^(department|job family|function|category)$/i.test(item?.name));
+  const fields = {
+    'Job title': plain(job.title),
+    Employer: plain(job.company_name),
+    Location: plain(job.location?.name),
+    Profession: plain(field?.value),
+    Description: lines.join(' ').slice(0, 1600),
+    Eligibility: requirements >= 0 ? lines[requirements + 1] : null,
+    Deadline: /^\d{4}-\d{2}-\d{2}$/.test(job.application_deadline ?? '') ? job.application_deadline : null,
+  };
+  return [
+    ...Object.entries(fields).filter(([, value]) => value).map(([label, value]) => label + ': ' + value),
+    '[Apply now](' + source + ')',
+  ].join('\n');
+}
 export function jobSchema(html) {
   const jobs = [];
   for (const m of html.matchAll(
@@ -63,6 +87,19 @@ export async function loadSchema(url) {
   )
     return '';
   try {
+    const greenhouse = /^(?:job-)?boards\.greenhouse\.io$/.test(u.hostname)
+      && u.pathname.match(/^\/([a-z0-9_-]+)\/jobs\/(\d+)\/?$/i);
+    if (greenhouse) {
+      const [, board, id] = greenhouse;
+      const response = await fetch('https://boards-api.greenhouse.io/v1/boards/' + board + '/jobs/' + id, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(4000),
+      });
+      if (response.ok) {
+        const job = await response.json();
+        if (String(job.id) === id && job.title && job.content) return greenhouseFields(job, u.href);
+      }
+    }
     const response = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(4000) });
     if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) return '';
     const decoder = new TextDecoder();

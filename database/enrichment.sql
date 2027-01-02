@@ -14,7 +14,9 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE today date := (now() AT TIME ZONE 'Asia/Karachi')::date;
 BEGIN
  IF NOT pg_try_advisory_xact_lock(7314521) THEN RETURN; END IF;
- IF EXISTS(SELECT FROM opportunity_ingest.extract_usage WHERE day=today AND batches>=4) THEN RETURN; END IF;
+ -- Reserve one credit per batch even if extraction fails. Search has its own 600/month cap.
+ IF (SELECT coalesce(sum(batches),0) FROM opportunity_ingest.extract_usage
+     WHERE day >= date_trunc('month',today)::date AND day <= today) >= 250 THEN RETURN; END IF;
  RETURN QUERY
  WITH pool AS (
  SELECT id,kind,discovered_at,attempts,
@@ -42,6 +44,17 @@ BEGIN
  ON CONFLICT(day) DO UPDATE SET batches=extract_usage.batches+1;
  END IF;
 END $$;
+
+CREATE OR REPLACE FUNCTION opportunity_ingest.has_extract_backlog()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT EXISTS (
+   SELECT FROM opportunity_ingest.candidates
+   WHERE review_status='pending' AND enrichment IN ('queued','processing')
+   AND search_query <> 'Admin-managed listing' AND search_query NOT LIKE 'Member submission:%'
+ )
+$$;
+REVOKE ALL ON FUNCTION opportunity_ingest.has_extract_backlog() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION opportunity_ingest.has_extract_backlog() TO career_discovery_worker;
 
 CREATE OR REPLACE FUNCTION opportunity_ingest.finish_extract(candidate bigint,version text,d jsonb)
 RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$

@@ -31,7 +31,7 @@ export default function Discovery() {
       const data = await r.json();
       if (!r.ok) return note(data.error);
       await load();
-      note(body.action === 'run' ? 'Queued. Refresh in a minute to see results.' : 'Saved.');
+      note(body.action === 'run' ? 'Checking listings now. Ready listings will appear here.' : 'Saved.');
     } catch {
       note('Request failed. Refresh and try again.');
     } finally {
@@ -40,11 +40,32 @@ export default function Discovery() {
   }
   const [limit, more] = useState(50);
   const list = rows.filter((x) => x.bucket === tab);
+  const checking = rows.some((x) => x.bucket === 'queued');
+  useEffect(() => {
+    if (!checking || busy) return;
+    const timer = setInterval(async () => {
+      try {
+        const response = await fetch(endpoint);
+        if (!response.ok) return;
+        const data = await response.json();
+        setRows(data.rows || []);
+        set((current) => current && {
+          ...current,
+          last: data.config?.last,
+          extraction: data.config?.extraction,
+        });
+      } catch {
+        // Keep the last successful preview visible; Refresh can retry immediately.
+      }
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [checking, busy]);
   return (
     <section className="discovery">
       <h1>Discovery inbox</h1>
       {msg === 'Loading…' ? null : config ? (
-        <div className="sheet">
+        <details className="sheet">
+          <summary>Search schedule and activity</summary>
           <label>
             <input
               type="checkbox"
@@ -85,18 +106,18 @@ export default function Discovery() {
             Save schedule
           </button>
           <button disabled={busy} onClick={() => send({ action: 'run' })}>
-            Run now
+            Check listings now
           </button>
           <p>Last result: {config.last || 'No runs yet'}</p>
           <p>Last extraction: {config.extraction || 'Waiting for first batch'}</p>
-        </div>
+        </details>
       ) : (
         <p>Scheduler not connected.</p>
       )}
       {Object.entries({
         ready: 'Ready to approve',
         needs_research: 'Needs research',
-        queued: 'In queue',
+        queued: 'Checking',
         approved: 'Approved',
       }).map(([key, label]) => (
         <button
@@ -116,8 +137,10 @@ export default function Discovery() {
       <p role="status">
         {msg} {list.length} listings
       </p>
-      {!msg && !list.length && tab === 'ready' && (
-        <p>Nothing ready yet. Incomplete listings stay in Needs research until verified.</p>
+      {!list.length && tab === 'ready' && msg !== 'Loading…' && (
+        <p>{checking
+          ? 'Listings are being checked. Verified listings will appear here automatically.'
+          : 'No listings are ready to approve.'}</p>
       )}
       {list.slice(0, limit).map((x) => (
         <details className="sheet" key={x.id + ':' + x.version}>

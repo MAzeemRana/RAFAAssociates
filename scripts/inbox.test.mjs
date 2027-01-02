@@ -7,7 +7,7 @@ await db.exec('CREATE ROLE career_discovery;CREATE ROLE career_discovery_worker;
 for (const f of ['opportunity-inbox', 'enrichment', 'enrichment'])
   await db.exec(fs.readFileSync('database/' + f + '.sql', 'utf8'));
 await db.exec(
-  "insert into opportunity_ingest.candidates(kind,title,source_url,search_query) select 'job','test','https://example.edu/'||i,'search' from generate_series(1,30)i;set role career_discovery_worker",
+  "insert into opportunity_ingest.candidates(kind,title,source_url,search_query) select 'job','test','https://example.edu/'||i,'search' from generate_series(1,40)i;set role career_discovery_worker",
 );
 const claim = () => q('select * from opportunity_ingest.claim_extract()');
 const batch = await claim();
@@ -22,8 +22,11 @@ await db.exec(
 );
 assert.ok((await claim()).some((x) => x.candidate === batch[1].candidate));
 assert.ok(!(await finish(batch[1]))[0].ok);
-await claim();
-await claim();
+assert.equal((await claim()).length, 5);
+assert.equal((await claim()).length, 5);
+assert.equal((await claim()).length, 5); // Backlogs can exceed the old 20/day ceiling.
+assert.equal((await q('select opportunity_ingest.has_extract_backlog() AS pending'))[0].pending, true);
+await db.exec("reset role; update opportunity_ingest.extract_usage set batches=250;set role career_discovery_worker");
 assert.equal((await claim()).length, 0);
 await db.exec('reset role');
 assert.equal(

@@ -120,16 +120,16 @@ export async function run(env = process.env, kinds = ['job', 'scholarship', 'oth
     'medicine nursing|engineering construction|teaching research|banking finance|software IT|agriculture veterinary|marketing sales|drivers logistics|electricians technicians|legal HR|design media|hospitality tourism|NGO development|manufacturing labour|retail customer support|administration accounting|security police|pharmacy laboratory|energy mining|architecture surveying|telecom networking|social work|food processing|aviation maritime'.split(
       '|',
     );
-  const offset = Math.floor((Date.now() + 18000000) / 86400000) * 11;
-  const daily = [
-    ...queries,
+  const day = Math.floor((Date.now() + 18000000) / 86400000);
+  const jobQueries = [
+    ['job', fields[day % fields.length] + ' jobs Pakistan employer vacancy apply'],
+    queries[day % 2],
     ['job', 'Pakistan government vacancies latest official apply'],
-    ['job', 'Pakistan provincial public service commission vacancies latest'],
-    ['job', 'international remote hiring Pakistan apply now'],
-    ...Array.from({ length: 11 }, (_, i) => [
-      'job',
-      fields[(offset + i) % fields.length] + ' jobs Pakistan latest vacancy apply employer careers',
-    ]),
+  ];
+  const daily = [
+    ...jobQueries.slice(0, kinds.length === 1 ? 3 : 1),
+    queries[2 + day % 2],
+    queries[4],
   ];
   const { DISCOVERY_DATABASE_URL, TAVILY_API_KEY } = env;
   if (!DISCOVERY_DATABASE_URL || !TAVILY_API_KEY) {
@@ -157,7 +157,7 @@ export async function run(env = process.env, kinds = ['job', 'scholarship', 'oth
             query,
             ...sourceFilter(kind, query),
             search_depth: 'basic',
-            max_results: 8,
+            max_results: 3,
             time_range: 'month',
             auto_parameters: false,
             include_answer: false,
@@ -170,7 +170,7 @@ export async function run(env = process.env, kinds = ['job', 'scholarship', 'oth
         const data = await response.json();
         if (!Array.isArray(data.results))
           throw new Error('Tavily returned an unexpected result format.');
-        return toCandidates(data.results, kind, query);
+        return toCandidates(data.results, kind, query).slice(0, 3);
       }),
     );
     failures += results.filter((r) => r.status === 'rejected').length;

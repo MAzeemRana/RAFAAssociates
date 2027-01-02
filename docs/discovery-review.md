@@ -4,7 +4,7 @@ Go to [Admin → Discovery](https://rafaassociates.getcareer.workers.dev/admin/d
 
 1. **Ready to approve:** expand a listing. Read the description and eligibility, open the source and Apply link, and check the closing date. Confirm and select **Approve & publish**. Only this action publishes an imported preview.
 2. **Needs research:** the reason explains why a listing was held. Retry if the source changed, or reject it. No need to fill anything in. For optional corrections, open **Manage listings → Edit as draft**; saving transfers it out of automation.
-3. **In queue:** waiting for budget or a retry. **Run now** shares the same caps. Refresh after the run.
+3. **Checking:** the Worker processes these automatically. **Check listings now** prioritizes the existing queue, and the inbox refreshes while items are waiting.
 4. **Approved:** inspect or unpublish. Rolling listings disappear after 14 days unless reviewed again. Missing deadlines are not treated as rolling.
 
 ## Deployment and checks
@@ -27,7 +27,7 @@ The site and discovery Worker deploy separately. After reviewing changes, use th
 npx wrangler deploy --config discovery.toml
 ```
 
-Keep the existing Cloudflare secrets. The Worker checks the schedule every five minutes (Pakistan time). Discovery reserves up to 600 monthly searches. Processing reserves at most four batches of five per Pakistan day, including retries and operator runs. Failed or blocked pages still use batch capacity. Discovery can outpace extraction; the oldest lead gets a slot alongside prioritized sources. No guarantee of a daily ready count.
+Keep the existing Cloudflare secrets. Every five minutes the Worker can check up to two batches of five, including outside the daily search time. Searches wait for the existing backlog and return at most nine new leads per run. The database caps search at 600 requests per month and extraction at 250 batch reservations per month. Failed or blocked pages still use batch capacity. Complete, verified results reach Ready to approve; the ready count depends on the sources.
 
 Pause only extraction while leaving discovery running, then resume:
 
